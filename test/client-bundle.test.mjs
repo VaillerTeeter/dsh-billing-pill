@@ -52,7 +52,7 @@ test('built client registers one lazy DSH factory and mounts cost and titlebar s
     runInNewContext(source, sandbox, { filename: 'lib/client.js' });
     assert.equal(registrations.length, 1);
     const definition = registrations[0];
-    assert.equal(definition.id, '@local/session-billing');
+    assert.equal(definition.id, 'dsh-billing-pill');
     assert.equal(typeof definition.factory, 'function');
 
     const react = {

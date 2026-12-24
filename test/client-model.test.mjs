@@ -24,7 +24,19 @@ import {
   sumDecimals,
 } from '../src/client/money/decimal.js';
 import { currencySymbol, summarizeWallets } from '../src/client/money/wallets.js';
+import {
+  BALANCE_TRACKER_KEY,
+  LEGACY_BALANCE_TRACKER_KEY,
+  readBalanceTracker,
+  writeBalanceTracker,
+} from '../src/client/storage/balance-tracker.js';
 import { reviveDecimal, serializeDecimal } from '../src/client/storage/decimal-json.js';
+import {
+  LEGACY_SPENT_LEDGER_KEY,
+  SPENT_LEDGER_KEY,
+  readSpentLedger,
+  writeSpentLedger,
+} from '../src/client/storage/spent-ledger.js';
 
 const view = (units, tokens, unpriced = 0) => ({
   totalUnits: units,
@@ -192,4 +204,63 @@ test('persisted decimal strings round-trip exactly and malformed entries are rej
   assert.equal(reviveDecimal({ units: '1', scale: 19 }), null);
   assert.equal(reviveDecimal({ units: '1', scale: -1 }), null);
   assert.equal(reviveDecimal(null), null);
+});
+
+test('legacy billing storage keys are read once and migrated on the next write', () => {
+  const store = new Map([
+    [LEGACY_BALANCE_TRACKER_KEY, JSON.stringify({
+      version: 1,
+      currencies: {
+        CNY: {
+          spent: serializeDecimal(parseDecimal('12.34')),
+          last: serializeDecimal(parseDecimal('56.78')),
+        },
+      },
+    })],
+    [LEGACY_SPENT_LEDGER_KEY, JSON.stringify({
+      version: 1,
+      offsets: { CNY: serializeDecimal(parseDecimal('1.5')) },
+      items: [{ id: 'legacy', name: 'manual entry', amount: serializeDecimal(parseDecimal('2.25')) }],
+    })],
+  ]);
+  globalThis.window = {
+    localStorage: {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => { store.set(key, String(value)); },
+      removeItem: (key) => { store.delete(key); },
+    },
+  };
+  try {
+    assert.equal(BALANCE_TRACKER_KEY, 'dsh-billing-pill:balance-tracker:v1');
+    assert.equal(SPENT_LEDGER_KEY, 'dsh-billing-pill:spent-ledger:v1');
+
+    const tracker = readBalanceTracker();
+    assert.equal(decimalToPlainString(tracker.get('CNY').spent), '12.34');
+    assert.equal(decimalToPlainString(tracker.get('CNY').last), '56.78');
+    const ledger = readSpentLedger();
+    assert.equal(decimalToPlainString(ledger.offsets.get('CNY')), '1.5');
+    assert.equal(ledger.items.length, 1);
+    assert.equal(ledger.items[0].name, 'manual entry');
+    assert.equal(decimalToPlainString(ledger.items[0].amount), '2.25');
+    assert.ok(store.has(LEGACY_BALANCE_TRACKER_KEY));
+    assert.ok(store.has(LEGACY_SPENT_LEDGER_KEY));
+
+    store.set(LEGACY_BALANCE_TRACKER_KEY, JSON.stringify({
+      version: 1,
+      currencies: { CNY: { spent: serializeDecimal(parseDecimal('99')), last: serializeDecimal(parseDecimal('99')) } },
+    }));
+    writeBalanceTracker(tracker);
+    writeSpentLedger(ledger);
+    assert.equal(store.has(LEGACY_BALANCE_TRACKER_KEY), false);
+    assert.equal(store.has(LEGACY_SPENT_LEDGER_KEY), false);
+    assert.ok(store.has(BALANCE_TRACKER_KEY));
+    assert.ok(store.has(SPENT_LEDGER_KEY));
+
+    assert.equal(decimalToPlainString(readBalanceTracker().get('CNY').spent), '12.34');
+    const reread = readSpentLedger();
+    assert.equal(decimalToPlainString(reread.offsets.get('CNY')), '1.5');
+    assert.equal(reread.items[0].name, 'manual entry');
+  } finally {
+    delete globalThis.window;
+  }
 });

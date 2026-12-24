@@ -2,7 +2,7 @@
 
 ## Project Name & Purpose
 
-`session-billing` (`@local/session-billing`) is a DeepSeek Harness (DSH) plugin
+`dsh-billing-pill` is a DeepSeek Harness (DSH) plugin
 that shows an estimated cost for the current Session (main Session plus all
 descendant subagent Sessions) beside the composer statistics. Its dialog breaks
 costs down by provider/model, peak/off-peak period, and token bucket. On Windows
@@ -30,7 +30,7 @@ It is not a multi-language example collection.
 ## Key Rules
 
 - **All changes go through feature branches.** Never commit or push to `master`.
-  Git workflow rules are enforced globally by the DSH `git-workflow-guard`
+  Git workflow rules are enforced globally by the DSH `dsh-git-workflow-guard`
   plugin; do not duplicate them in this file.
 - **[README.md](./README.md) is the billing source of truth.** Official prices,
   peak/off-peak windows, holiday data (2026-2027), retry folding, exclusions,
@@ -49,9 +49,11 @@ It is not a multi-language example collection.
   strings, accumulation, calibration, and manual ledger amounts. Do not replace
   it with displayed two-decimal values or JavaScript floating point.
 - **Persist only through the documented local schemas.** The balance tracker and
-  spent ledger use the `dsh-session-billing:balance-tracker:v1` and
-  `dsh-session-billing:spent-ledger:v1` localStorage keys. Changing their shape
-  requires an explicit migration.
+  spent ledger use the `dsh-billing-pill:balance-tracker:v1` and
+  `dsh-billing-pill:spent-ledger:v1` localStorage keys; the legacy
+  `dsh-session-billing:balance-tracker:v1` and
+  `dsh-session-billing:spent-ledger:v1` values are read once and migrated on
+  the next write. Changing their shape requires an explicit migration.
 - **Never hand-edit `lib/client.js`.** Run `npm run build` after changing
   `src/client/` and include the rebuilt artifact. Only `src/client/index.js`
   calls `window.__ModuleLoader__.load`; `package.json` must keep exporting
@@ -71,7 +73,7 @@ It is not a multi-language example collection.
 The tree lists every repository file (excluding `.git/`, `node_modules/`, and local temporary caches) with a brief purpose for each file.
 
 ```text
-session-billing/
+dsh-billing-pill/
 ├─ .editorconfig  # EditorConfig rules: UTF-8, LF, 2-space indent; Markdown keeps trailing spaces and GPL LICENSE indentation is unchecked.
 ├─ .gitignore  # Git ignore rules for dependencies, caches, local build/test artifacts, environment files, and OS/IDE files.
 ├─ AGENTS.md  # This agent-facing repository guide and file map.
@@ -154,9 +156,9 @@ session-billing/
 │  │  ├─ state/
 │  │  │  └─ balance-runtime.js  # Single balance snapshot: merged refreshes, auto accumulation, calibration, debounce, and backoff.
 │  │  ├─ storage/
-│  │  │  ├─ balance-tracker.js  # Reads/writes auto-accumulated spend under dsh-session-billing:balance-tracker:v1.
+│  │  │  ├─ balance-tracker.js  # Reads/writes auto-accumulated spend under dsh-billing-pill:balance-tracker:v1.
 │  │  │  ├─ decimal-json.js  # Serializes/restores decimal {units, scale} values as JSON.
-│  │  │  └─ spent-ledger.js  # Reads/writes manual entries and calibration offsets under dsh-session-billing:spent-ledger:v1.
+│  │  │  └─ spent-ledger.js  # Reads/writes manual entries and calibration offsets under dsh-billing-pill:spent-ledger:v1.
 │  │  ├─ styles/
 │  │  │  ├─ cost.js  # Styles for the cost pill, detail panel, and total-spend editor.
 │  │  │  ├─ install-styles.js  # Mounts and removes the plugin stylesheet.

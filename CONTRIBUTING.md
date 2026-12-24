@@ -15,8 +15,8 @@
 
 ```bash
 # 1. Fork 本仓库到你的账号，然后克隆
-git clone git@github.com:<your-username>/session-billing.git
-cd session-billing
+git clone git@github.com:<your-username>/dsh-billing-pill.git
+cd dsh-billing-pill
 
 # 2. 安装依赖
 npm install
