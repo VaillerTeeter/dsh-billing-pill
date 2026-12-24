@@ -1,0 +1,70 @@
+{
+  "name": "dsh-billing-pill",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Shows an estimated cost for the current Session (main Session plus subagents) beside the composer statistics, using DeepSeek official CNY list prices and the peak/off-peak calendar.",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VaillerTeeter/dsh-billing-pill.git"
+  },
+  "homepage": "https://github.com/VaillerTeeter/dsh-billing-pill#readme",
+  "bugs": {
+    "url": "https://github.com/VaillerTeeter/dsh-billing-pill/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "billing",
+    "cost",
+    "usage",
+    "ledger"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.svg"
+  },
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "pretest": "npm run build",
+    "test": "node --test --test-isolation=none --test-concurrency=1",
+    "prepack": "npm run build"
+  },
+  "files": [
+    "src/index.js",
+    "src/host",
+    "src/shared",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "assets/icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings-account",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
