@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session billing",
+    "description": "Shows an estimated cost for the current Session (main Session plus subagents) beside the composer statistics, using DeepSeek official CNY list prices with peak/off-peak windows, weekends, and the 2026–2027 Chinese holiday calendar. Click the cost pill to see the token, unit-price, and amount breakdown. Covers conversation-model tokens only; excludes auxiliary title and server-side web-search model tokens and separate Search/Fetch API, file parsing/OCR, speech, and similar charges. The estimate is not the official bill."
+  }
+}
