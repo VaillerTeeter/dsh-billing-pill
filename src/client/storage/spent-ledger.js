@@ -4,7 +4,8 @@ import { reviveDecimal, serializeDecimal } from './decimal-json.js';
 // "name + amount" entries (all CNY). The displayed DeepSeek spend stays
 // autoSpent + offset, so future balance decreases keep accumulating on
 // top of a value copied from the official website.
-export const SPENT_LEDGER_KEY = 'dsh-session-billing:spent-ledger:v1';
+export const SPENT_LEDGER_KEY = 'dsh-billing-pill:spent-ledger:v1';
+export const LEGACY_SPENT_LEDGER_KEY = 'dsh-session-billing:spent-ledger:v1';
 let ledgerIdCounter = 0;
 
 export function makeLedgerId() {
@@ -15,7 +16,9 @@ export function makeLedgerId() {
 export function readSpentLedger() {
   const ledger = { offsets: new Map(), items: [] };
   try {
-    const raw = window.localStorage.getItem(SPENT_LEDGER_KEY);
+    const raw =
+      window.localStorage.getItem(SPENT_LEDGER_KEY) ??
+      window.localStorage.getItem(LEGACY_SPENT_LEDGER_KEY);
     if (raw === null) return ledger;
     const parsed = JSON.parse(raw);
     if (parsed === null || typeof parsed !== 'object' || parsed.version !== 1) return ledger;
@@ -52,6 +55,7 @@ export function writeSpentLedger(ledger) {
       amount: serializeDecimal(item.amount),
     }));
     window.localStorage.setItem(SPENT_LEDGER_KEY, JSON.stringify({ version: 1, offsets, items }));
+    window.localStorage.removeItem(LEGACY_SPENT_LEDGER_KEY);
   } catch (_error) {
     // Keep the in-memory ledger if persistence is unavailable.
   }

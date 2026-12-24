@@ -2,7 +2,7 @@ import { COST_UNITS_PER_YUAN } from '../shared/billing.js';
 
 export { PROJECTION_KEY as PROJECTION } from '../shared/billing.js';
 
-export const PLUGIN_ID = '@local/session-billing';
+export const PLUGIN_ID = 'dsh-billing-pill';
 export const NS = 'sessionBilling';
 /** Client display unit: cost units per yuan. Host amounts arrive as integer 1e-8 CNY units. */
 export const COST_UNIT = COST_UNITS_PER_YUAN;
