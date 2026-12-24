@@ -127,8 +127,83 @@
 
 ## 实现
 
-- Host：`index.js` —— 导出 `billingProjection` 并注册到 `ctx.sessionProjections`，键为 `sessionBilling`，`stateVersion: 1`，并带客户端可见 `wire.view`。
-- Client：`client.js` —— 在 `conversation.composer.dock` 注册 `id: "cost", order: 2` 的条目；通过 `useProjection("sessionBilling")` 读取主会话，通过 `useProjection("subagentCatalog")` + `useSessions` 汇总后代子代理。
-- 标题栏余额：在同一客户端的 `shell.overlay` 注册一个只负责 portal 的根级条目；使用 `ctx.remote.account.getBalance(ctx.accountUi.clientMetadata(locale))` 读取钱包，`BigInt` 按币种累加充值/赠金余额并沿用平台两位小数（不足 ¥0.01 / $0.01 显示 `<¥0.01`）格式，避免浮点误差。
+- Host：`src/index.js` 与 `src/host/plugin.js` —— 导出 `billingProjection` 并注册到 `ctx.sessionProjections`，键为 `sessionBilling`，`stateVersion: 1`，并带客户端可见 `wire.view`。价目、节假日、状态折叠、视图与 schema 分别位于 `src/host/pricing.js`、`src/host/calendar.js`、`src/host/projection/`。
+- Client：`src/client/plugin.js` —— 在 `conversation.composer.dock` 注册 `id: "cost", order: 2` 的条目；通过 `useProjection("sessionBilling")` 读取主会话，通过 `useProjection("subagentCatalog")` + `useSessions` 汇总后代子代理。费用胶囊、明细对话框、标题栏余额和总花费编辑器位于 `src/client/ui/`。
+- 标题栏余额：在同一客户端的 `shell.overlay` 注册一个只负责 portal 的根级条目；使用 `ctx.remote.account.getBalance(ctx.accountUi.clientMetadata(locale))` 读取钱包，`BigInt` 按币种累加充值/赠金余额并沿用平台两位小数（不足 ¥0.01 / $0.01 显示 `<¥0.01`）格式，避免浮点误差。精确小数运算在 `src/client/money/`，本地累计与账本存储在 `src/client/storage/`，余额快照与轮询在 `src/client/state/balance-runtime.js`。
 - 历史会话补偿：插件安装前就打开过的会话，客户端投影仓里可能只有旧缓存摘要（没有 `sessionBilling` 键），直接切换过去会暂时没有数据。组件发现当前会话或某个子代理缺少 `sessionBilling` 时，会调用 `ctx.sessions.refreshProjections(sessionId)` 请求 `session.projections`，让 Host 从完整会话日志现算精确基线（含峰谷分桶）；子代理的缺失摘要也用同一方式补齐。无需重启 DSH，也不需要重新生成统计缓存。
-- 测试：`node --test test/billing.test.mjs`（纯折叠、价目、时段、节假日、重试替换、未知模型等）。
+
+### 源码结构
+
+根目录只保留插件清单、加载声明、说明和第三方/公共资源；自研代码全部位于 `src/`，图标位于 `assets/`。
+
+```text
+session-billing/
+├─ package.json                 # 清单：exports 指向 src/index.js、lib/client.js、assets/icon.svg
+├─ cordis.patch.yml             # DSH 加载声明
+├─ README.md
+├─ assets/icon.svg              # 插件图标
+├─ locale/                      # 插件列表/详情页的中英文元数据
+├─ scripts/build-client.mjs     # 用 esbuild 把 src/client 打成单文件浏览器产物
+├─ lib/client.js                # 构建产物；由 npm run build 生成，不要手改
+├─ src/
+│  ├─ index.js                  # Host 入口：导出 inject、apply、价目/日历/投影及旧版公开常量
+│  ├─ shared/billing.js         # Host 与 Client 共享的投影键、精度常量、四个 token 桶
+│  ├─ host/
+│  │  ├─ plugin.js              # inject = ['sessionProjections']；apply 注册投影
+│  │  ├─ projection.js          # billingProjection 定义（key、stateVersion、schema、init/apply/view）
+│  │  ├─ pricing.js             # 官方人民币价目表、路由拆分、模型别名、价目查询
+│  │  ├─ calendar.js            # 2026/2027 法定节假日、北京时间峰谷时段判定
+│  │  └─ projection/
+│  │     ├─ state.js            # 初始状态、token 桶校验、相等/相加/求和、routes 调整
+│  │     ├─ usage.js            # assistant usage 提取、路由 key 与消息来源解析
+│  │     ├─ fold.js             # foldEvent：request/context、step/start、重试与用量替换的纯折叠
+│  │     ├─ view.js             # viewState：按整数 cost unit 定价并按 routes 引用缓存
+│  │     └─ schemas.js          # stateSchema / viewSchema 最小运行时校验
+│  └─ client/
+│     ├─ index.js               # 唯一调用 __ModuleLoader__.load 的加载器适配层
+│     ├─ plugin.js              # 浏览器端 apply：文案、样式、余额运行时、account-ui 刷新、两个槽位
+│     ├─ constants.js           # 插件 id、命名空间、客户端金额换算、轮询/防抖时间
+│     ├─ runtime.js             # DSH 注入的 React/ReactDOM 与 hooks、createElement、createPortal
+│     ├─ i18n/
+│     │  ├─ zh.js / en.js       # 全部费用、余额、总花费明细文案
+│     │  └─ index.js
+│     ├─ model/billing.js       # 显示价率、token/period 顺序、金额格式化、子代理发现、路由合并
+│     ├─ money/
+│     │  ├─ decimal.js          # BigInt 十进制：解析/求和/比较/加减/截断格式化/用户金额校验
+│     │  └─ wallets.js          # 按币种合并充值钱包与赠金钱包并生成展示文案
+│     ├─ storage/
+│     │  ├─ decimal-json.js     # decimal 的 {units:string,scale} JSON 序列化/恢复
+│     │  ├─ balance-tracker.js  # dsh-session-billing:balance-tracker:v1 自动累计读写
+│     │  └─ spent-ledger.js     # dsh-session-billing:spent-ledger:v1 手动条目/校准偏移读写
+│     ├─ state/balance-runtime.js # 单一余额快照：并发刷新合并、自动累计、校准、防抖、退避
+│     ├─ styles/
+│     │  ├─ cost.js             # 费用胶囊、明细面板与总花费编辑器样式
+│     │  ├─ titlebar.js         # 标题栏余额内联样式与总花费按钮 CSS
+│     │  └─ install-styles.js   # 挂载/移除插件样式表
+│     └─ ui/
+│        ├─ CoinIcon.js         # 费用/总花费共用的硬币图标
+│        ├─ cost/
+│        │  ├─ use-bill-dialog.js # 费用明细面板开关、外部点击/Escape、焦点管理
+│        │  ├─ BucketRow.js     # 单个 token 桶的 tok × 单价 = 金额行
+│        │  ├─ RouteBlock.js    # 单路由的峰谷分项、未定价提示
+│        │  ├─ CostDialog.js    # 费用明细 portal 对话框
+│        │  └─ SessionCostPill.js # 输入框下方 ≈ ¥ 费用胶囊，读取主/子代理投影并汇总
+│        ├─ ledger/LedgerDialog.js # 总花费明细编辑对话框（DeepSeek 校准 + 其他条目）
+│        └─ titlebar/
+│           ├─ titlebar-slot.js # 在 Windows 标题栏 shadow root 的 menubar 后取得挂载点
+│           └─ TitlebarBalance.js # 标题栏余额/总花费文本、按钮、portal、轮询与无障碍状态
+└─ test/                        # node:test：原 10 组计费测试 + 客户端模型/金额/产物/清单/宿主注册测试
+```
+
+### 开发与验证
+
+需要 Node.js 与 npm。`esbuild` 只是开发依赖；安装到 DSH 的 `tgz` 已包含构建好的 `lib/client.js`，运行时不需要安装依赖或再构建。
+
+```powershell
+npm install
+npm run build   # 修改 src/client 后重建 lib/client.js
+npm test        # 先构建，再运行纯折叠/价目/时段测试、客户端模型与金额测试、bundle 冒烟和清单测试
+npm pack        # prepack 会自动构建；files 只打包运行所需文件
+```
+
+Host 端（`src/index.js`、`src/host/`、`src/shared/`）由 Node 直接加载 ESM。浏览器端 `src/client/` 必须经构建合并为唯一的 `lib/client.js`，其中只有 `src/client/index.js` 调用 `window.__ModuleLoader__.load` 并从 DSH 模块表注入 `react` / `react-dom`。`package.json` 的 `exports["./client"]` 必须指向构建产物，不能改成未打包的源文件。测试和构建脚本不会进入安装包。

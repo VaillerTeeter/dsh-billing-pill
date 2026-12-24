@@ -1,0 +1,195 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  BUCKETS,
+  PERIODS,
+  RATE_TEXT,
+  billingViewOf,
+  collectSubagentIds,
+  combineRoutes,
+  formatCost,
+  formatPill,
+  formatTokens,
+  isBillingView,
+} from '../src/client/model/billing.js';
+import {
+  addDecimals,
+  compareDecimals,
+  decimalToFixed,
+  decimalToPlainString,
+  formatWalletAmount,
+  parseDecimal,
+  parseUserAmount,
+  subtractDecimals,
+  sumDecimals,
+} from '../src/client/money/decimal.js';
+import { currencySymbol, summarizeWallets } from '../src/client/money/wallets.js';
+import { reviveDecimal, serializeDecimal } from '../src/client/storage/decimal-json.js';
+
+const view = (units, tokens, unpriced = 0) => ({
+  totalUnits: units,
+  totalTokens: tokens,
+  unpricedTokens: unpriced,
+  routes: [],
+});
+
+test('cost pill formatting and display tables remain unchanged', () => {
+  assert.equal(formatTokens(0), '0');
+  assert.equal(formatTokens(8026515), '8,026,515');
+  assert.equal(formatCost(0), '¥0.0000');
+  assert.equal(formatCost(58561988), '¥0.5856');
+  assert.equal(formatCost(1), '< ¥0.0001');
+  assert.equal(formatPill(0), '¥0.00');
+  assert.equal(formatPill(499999), '<¥0.01');
+  assert.equal(formatPill(500000), '¥0.01');
+  assert.equal(formatPill(123456789), '¥1.23');
+  assert.deepEqual(BUCKETS.map(([key]) => key), ['uncachedInput', 'cacheRead', 'cacheWrite', 'output']);
+  assert.deepEqual(PERIODS.map(([key]) => key), ['off', 'peak']);
+  assert.equal(RATE_TEXT['deepseek-flash'].off.output, '¥4');
+  assert.equal(RATE_TEXT['deepseek-v4-pro'].peak.uncachedInput, '¥9');
+});
+
+test('subagent discovery and billing view selection keep their traversal rules', () => {
+  const byId = {
+    root: { id: 'root', parentId: null, origin: 'user' },
+    a: { id: 'a', parentId: 'root', origin: 'subagent' },
+    b: { id: 'b', parentId: 'a', origin: 'subagent' },
+    c: { id: 'c', parentId: 'root', origin: 'subagent' },
+    d: { id: 'd', parentId: 'c', origin: 'subagent' },
+    other: { id: 'other', parentId: 'root', origin: 'user' },
+  };
+  const catalog = [{ id: 'cat1' }, { id: 'a' }, { id: 'root' }];
+  assert.deepEqual(collectSubagentIds('root', byId, catalog), ['a', 'c', 'cat1', 'b', 'd']);
+  assert.deepEqual(collectSubagentIds('missing', {}, []), []);
+  // A cycle through the catalog must not loop forever or duplicate ids.
+  assert.deepEqual(collectSubagentIds('root', {}, [{ id: 'root' }, { id: 'root' }]), []);
+
+  const live = view(100, 10);
+  const summary = view(200, 20);
+  assert.equal(isBillingView(live), true);
+  assert.equal(isBillingView({ totalUnits: 1, totalTokens: 1 }), false);
+  const state = {
+    projectionsBySession: { s1: { values: { sessionBilling: live } } },
+    byId: { s1: { projectionValues: { sessionBilling: summary } }, s2: { projectionValues: { sessionBilling: summary } } },
+  };
+  assert.equal(billingViewOf(state, 's1'), live);
+  assert.equal(billingViewOf(state, 's2'), summary);
+  assert.equal(billingViewOf(state, 'missing'), undefined);
+  assert.equal(billingViewOf(state, 's1'), live);
+  assert.equal(isBillingView(billingViewOf(state, 's1')), true);
+});
+
+test('combined route breakdowns add tokens, units, and totals by route and period', () => {
+  const period = (uncachedInput, cacheRead, output, units) => ({
+    tokens: { uncachedInput, cacheRead, cacheWrite: 0, output },
+    bucketUnits: { uncachedInput: units, cacheRead: 0, cacheWrite: 0, output: 0 },
+    totalUnits: units,
+    totalTokens: uncachedInput + cacheRead + output,
+  });
+  const route = {
+    routeKey: 'deepseek-account/deepseek-flash',
+    provider: 'deepseek-account',
+    model: 'deepseek-flash',
+    priced: true,
+    label: 'DeepSeek-V4.1-Flash',
+    priceModel: 'deepseek-flash',
+    totalUnits: 100,
+    totalTokens: 30,
+    periods: { off: period(10, 5, 2, 80), peak: period(3, 2, 1, 20) },
+  };
+  const second = {
+    ...route,
+    totalUnits: 40,
+    totalTokens: 11,
+    periods: { off: period(1, 1, 1, 40), peak: period(0, 0, 0, 0) },
+  };
+  const other = {
+    ...route,
+    routeKey: 'openrouter/unknown',
+    provider: 'openrouter',
+    model: 'unknown',
+    priced: false,
+    label: null,
+    priceModel: null,
+    totalUnits: 0,
+    totalTokens: 7,
+    periods: { off: period(4, 2, 1, 0), peak: period(0, 0, 0, 0) },
+  };
+  const combined = combineRoutes([{ routes: [route] }, { routes: [second, other] }]);
+  assert.equal(combined.length, 2);
+  const flash = combined[0];
+  assert.equal(flash.totalUnits, 140);
+  assert.equal(flash.totalTokens, 41);
+  assert.equal(flash.periods.off.totalUnits, 120);
+  assert.equal(flash.periods.off.totalTokens, 20);
+  assert.deepEqual(flash.periods.off.tokens, { uncachedInput: 11, cacheRead: 6, cacheWrite: 0, output: 3 });
+  assert.equal(flash.periods.peak.totalUnits, 20);
+  assert.equal(flash.periods.peak.totalTokens, 6);
+  const unpriced = combined[1];
+  assert.equal(unpriced.priced, false);
+  assert.equal(unpriced.totalUnits, 0);
+  assert.equal(unpriced.totalTokens, 7);
+});
+
+test('BigInt decimal helpers format and validate balances without floating-point money', () => {
+  assert.deepEqual(parseDecimal('123.4500'), { units: 1234500n, scale: 4 });
+  assert.deepEqual(parseDecimal('-0.05'), { units: -5n, scale: 2 });
+  assert.equal(parseDecimal('1e3'), null);
+  assert.equal(parseDecimal(''), null);
+  assert.equal(parseDecimal(12), null);
+  assert.deepEqual(sumDecimals(['1.23', '4.5', 'bad', '-0.03']), { units: 570n, scale: 2 });
+  assert.deepEqual(sumDecimals([]), { units: 0n, scale: 0 });
+  assert.equal(compareDecimals(parseDecimal('-1.2'), parseDecimal('-1.10')), -1);
+  assert.equal(compareDecimals(parseDecimal('0.30'), parseDecimal('0.3')), 0);
+  assert.deepEqual(subtractDecimals(parseDecimal('5.00'), parseDecimal('3.5')), { units: 150n, scale: 2 });
+  assert.deepEqual(addDecimals(parseDecimal('0.1'), parseDecimal('0.2')), { units: 3n, scale: 1 });
+  assert.equal(decimalToFixed(parseDecimal('1234.5678'), 2), '1,234.56');
+  assert.equal(formatWalletAmount(parseDecimal('0'), '¥'), '¥0.00');
+  assert.equal(formatWalletAmount(parseDecimal('0.009'), '¥'), '<¥0.01');
+  assert.equal(formatWalletAmount(parseDecimal('12.345'), '¥'), '¥12.34');
+  assert.equal(decimalToPlainString(parseDecimal('1234.50')), '1234.5');
+  assert.equal(decimalToPlainString(parseDecimal('0.000100')), '0.0001');
+  assert.deepEqual(parseUserAmount(' 1,234.50 '), { units: 123450n, scale: 2 });
+  assert.deepEqual(parseUserAmount('1，234.5'), { units: 12345n, scale: 1 });
+  assert.equal(parseUserAmount('-1'), null);
+  assert.equal(parseUserAmount('1.123456789'), null);
+  assert.equal(parseUserAmount('abc'), null);
+  assert.equal(currencySymbol('CNY'), '¥');
+  assert.equal(currencySymbol('USD'), '$');
+  assert.equal(currencySymbol('EUR'), 'EUR ');
+});
+
+test('wallet summaries group currencies and keep recharge, bonus, and total text', () => {
+  const summary = summarizeWallets({
+    value: [
+      { currency: 'USD', balance: '3.1' },
+      { currency: 'CNY', balance: '10.00' },
+      { currency: 'CNY', balance: '2.50' },
+    ],
+    bonusWallets: [
+      { currency: 'CNY', balance: '0.5' },
+      { currency: 'USD', balance: '0.02' },
+    ],
+  });
+  assert.deepEqual(summary.map((item) => item.currency), ['CNY', 'USD']);
+  const [cny, usd] = summary;
+  assert.equal(cny.rechargeText, '¥12.50');
+  assert.equal(cny.bonusText, '¥0.50');
+  assert.equal(cny.totalText, '¥13.00');
+  assert.equal(cny.totalUnits, 1300n);
+  assert.equal(usd.rechargeText, '$3.10');
+  assert.equal(usd.bonusText, '$0.02');
+  assert.equal(usd.totalText, '$3.12');
+  assert.deepEqual(summarizeWallets({ value: [], bonusWallets: [] }), []);
+});
+
+test('persisted decimal strings round-trip exactly and malformed entries are rejected', () => {
+  const value = { units: -1234500n, scale: 4 };
+  const serialized = serializeDecimal(value);
+  assert.deepEqual(serialized, { units: '-1234500', scale: 4 });
+  assert.deepEqual(reviveDecimal(serialized), value);
+  assert.equal(reviveDecimal({ units: '1.5', scale: 2 }), null);
+  assert.equal(reviveDecimal({ units: '1', scale: 19 }), null);
+  assert.equal(reviveDecimal({ units: '1', scale: -1 }), null);
+  assert.equal(reviveDecimal(null), null);
+});

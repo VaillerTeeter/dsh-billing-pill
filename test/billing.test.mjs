@@ -7,7 +7,7 @@ import {
   foldEvent,
   viewState,
   PRICE_TABLE,
-} from '../index.js';
+} from '../src/index.js';
 
 /** Epoch milliseconds for a Beijing local date-time string. */
 const bj = local => Date.parse(`${local}+08:00`);
