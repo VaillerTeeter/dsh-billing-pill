@@ -25,7 +25,24 @@
     "prettier.config.*"
   ],
 
-  "ignoreDependencies": ["esbuild", "react", "react-dom"],
+  "ignoreDependencies": [
+    "@commitlint/cli",
+    "@commitlint/config-conventional",
+    "@prantlf/jsonlint",
+    "conventional-changelog-conventionalcommits",
+    "esbuild",
+    "eslint",
+    "eslint-plugin-import",
+    "eslint-plugin-jsdoc",
+    "eslint-plugin-n",
+    "eslint-plugin-promise",
+    "eslint-plugin-security",
+    "eslint-plugin-sonarjs",
+    "eslint-plugin-unicorn",
+    "prettier",
+    "react",
+    "react-dom"
+  ],
   "ignoreBinaries": [],
   "includeEntryExports": true,
 
