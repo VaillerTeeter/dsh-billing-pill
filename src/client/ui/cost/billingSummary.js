@@ -30,10 +30,7 @@ export function collectChildViews(sessionsState, childIds) {
 }
 
 function calendarYearFor(mainView, mainBilling, views) {
-  if (mainBilling) {
-    return mainView.holidayCalendarThrough;
-  }
-  return views[0]?.holidayCalendarThrough ?? 2027;
+  return mainBilling ? mainView.holidayCalendarThrough : (views[0]?.holidayCalendarThrough ?? 2027);
 }
 
 // Aggregates the main and subagent billing views shown by the pill and dialog.
@@ -45,13 +42,13 @@ export function summarizeViews({ mainView, childViews, pendingCount, childCount 
   }
   const totalUnits = views.reduce((sum, view) => sum + (view.totalUnits || 0), 0);
   const totalTokens = views.reduce((sum, view) => sum + (view.totalTokens || 0), 0);
+  if (totalTokens === 0 && pendingCount === 0 && childCount === 0) {
+    return null;
+  }
   const unpricedTokens = views.reduce((sum, view) => sum + (view.unpricedTokens || 0), 0);
   const mainUnits = mainBilling ? mainView.totalUnits : 0;
   const subUnits = childViews.reduce((sum, view) => sum + (view.totalUnits || 0), 0);
   const calendarYear = calendarYearFor(mainView, mainBilling, views);
-  if (totalTokens === 0 && pendingCount === 0 && childCount === 0) {
-    return null;
-  }
   return {
     totalUnits,
     totalTokens,
@@ -79,9 +76,16 @@ function ariaLabelFor({ t, amount, pendingCount, unpricedTokens, allUnpriced }) 
 // Derives the visible pill text and accessible label from the aggregated amounts.
 export function pillPresentation({ t, totalUnits, unpricedTokens, pendingCount }) {
   const amount = formatPill(totalUnits);
-  const allUnpriced = totalUnits === 0 && unpricedTokens > 0;
+  const isAllUnpriced = totalUnits === 0 && unpricedTokens > 0;
   const hasCaveat = pendingCount > 0 || unpricedTokens > 0;
-  const pillText = allUnpriced ? t('pillUnpriced') : `≈ ${amount}${hasCaveat ? '*' : ''}`;
-  const aria = ariaLabelFor({ t, amount, pendingCount, unpricedTokens, allUnpriced });
+  const caveatSuffix = hasCaveat ? '*' : '';
+  const pillText = isAllUnpriced ? t('pillUnpriced') : `≈ ${amount}${caveatSuffix}`;
+  const aria = ariaLabelFor({
+    t,
+    amount,
+    pendingCount,
+    unpricedTokens,
+    allUnpriced: isAllUnpriced,
+  });
   return { pillText, aria };
 }

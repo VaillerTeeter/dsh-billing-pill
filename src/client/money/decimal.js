@@ -15,15 +15,13 @@ function isAsciiDigits(text) {
 
 function splitUnsignedDecimal(text) {
   const dot = text.indexOf('.');
-  const whole = dot < 0 ? text : text.slice(0, dot);
-  const fraction = dot < 0 ? '' : text.slice(dot + 1);
+  const whole = dot === -1 ? text : text.slice(0, dot);
   if (!isAsciiDigits(whole)) {
     return null;
   }
-  if (dot >= 0 && !isAsciiDigits(fraction)) {
-    return null;
-  }
-  return { whole, fraction };
+  const fraction = dot === -1 ? '' : text.slice(dot + 1);
+  const hasValidFraction = dot === -1 || isAsciiDigits(fraction);
+  return hasValidFraction ? { whole, fraction } : null;
 }
 
 export function parseDecimal(value) {
@@ -96,23 +94,23 @@ function groupDigits(digits) {
 }
 
 /**
- * Truncate toward zero to `digits` decimal places and add digit grouping.
- * @param {object} decimal - Fixed-point decimal value with BigInt units and scale.
- * @param {number} digits - Number of fraction digits to keep.
- * @returns {string} Formatted amount with digit grouping and the requested precision.
- */
+Truncate toward zero to `digits` decimal places and add digit grouping.
+@param {object} decimal - Fixed-point decimal value with BigInt units and scale.
+@param {number} digits - Number of fraction digits to keep.
+@returns {string} Formatted amount with digit grouping and the requested precision.
+*/
 export function decimalToFixed(decimal, digits) {
   const scaled =
     decimal.scale > digits
       ? decimal.units / 10n ** BigInt(decimal.scale - digits)
       : decimal.units * 10n ** BigInt(digits - decimal.scale);
-  const negative = scaled < 0n;
-  const absolute = negative ? -scaled : scaled;
+  const isNegative = scaled < 0n;
+  const absolute = isNegative ? -scaled : scaled;
   const base = 10n ** BigInt(digits);
   const whole = absolute / base;
-  const fraction = (absolute % base).toString().padStart(digits, '0');
-  const grouped = groupDigits(whole.toString());
-  return `${negative ? '-' : ''}${grouped}.${fraction}`;
+  const fraction = String(absolute % base).padStart(digits, '0');
+  const grouped = groupDigits(String(whole));
+  return `${isNegative ? '-' : ''}${grouped}.${fraction}`;
 }
 
 export function formatWalletAmount(decimal, symbol) {
@@ -126,26 +124,31 @@ export function formatWalletAmount(decimal, symbol) {
 }
 
 /**
- * Plain editable number (no currency symbol or grouping), e.g. 1234.50 → "1234.5".
- * @param {object} decimal - Fixed-point decimal value with BigInt units and scale.
- * @returns {string} Plain decimal text without grouping or trailing fraction zeros.
- */
+Plain editable number (no currency symbol or grouping), e.g. 1234.50 → "1234.5".
+@param {object} decimal - Fixed-point decimal value with BigInt units and scale.
+@returns {string} Plain decimal text without grouping or trailing fraction zeros.
+*/
 export function decimalToPlainString(decimal) {
-  const negative = decimal.units < 0n;
-  const absolute = negative ? -decimal.units : decimal.units;
+  const isNegative = decimal.units < 0n;
+  const absolute = isNegative ? -decimal.units : decimal.units;
   const digits = absolute.toString().padStart(decimal.scale + 1, '0');
   const whole = decimal.scale === 0 ? digits : digits.slice(0, -decimal.scale);
-  const fraction = decimal.scale === 0 ? '' : digits.slice(-decimal.scale).replace(/0+$/, '');
-  const sign = negative ? '-' : '';
+  const fractionDigits = decimal.scale === 0 ? '' : digits.slice(-decimal.scale);
+  let fractionEnd = fractionDigits.length;
+  while (fractionEnd > 0 && fractionDigits.at(fractionEnd - 1) === '0') {
+    fractionEnd -= 1;
+  }
+  const fraction = fractionDigits.slice(0, fractionEnd);
+  const sign = isNegative ? '-' : '';
   const fractionPart = fraction === '' ? '' : `.${fraction}`;
   return `${sign}${whole}${fractionPart}`;
 }
 
 /**
- * Parse a user-typed non-negative CNY amount (commas and spaces ignored, max 8 decimals).
- * @param {unknown} value - Raw user input from the amount field.
- * @returns {object | null} Parsed decimal value with BigInt units and scale, or null when invalid.
- */
+Parse a user-typed non-negative CNY amount (commas and spaces ignored, max 8 decimals).
+@param {unknown} value - Raw user input from the amount field.
+@returns {object | null} Parsed decimal value with BigInt units and scale, or null when invalid.
+*/
 export function parseUserAmount(value) {
   if (typeof value !== 'string') {
     return null;

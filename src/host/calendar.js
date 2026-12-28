@@ -1,15 +1,15 @@
 /**
- * Chinese statutory holiday dates (full-day off-peak on DeepSeek). Weekends
- * are detected separately, including adjusted weekend workdays, so only the
- * official holiday periods are listed here.
- *
- * Sources: State Council notices for 2026 (国办发明电〔2025〕7号) and 2027
- * (国办发明电〔2026〕10号); dates below follow the published holiday periods.
- * 2027 Spring Festival starts Friday 2027-02-05 per the notice's correction.
- * @param {string} start - First calendar date of the range in `YYYY-MM-DD` form.
- * @param {string} end - Last calendar date of the range in `YYYY-MM-DD` form, inclusive.
- * @returns {string[]} Every ISO calendar date from `start` through `end`.
- */
+Chinese statutory holiday dates (full-day off-peak on DeepSeek). Weekends
+are detected separately, including adjusted weekend workdays, so only the
+official holiday periods are listed here.
+
+Sources: State Council notices for 2026 (国办发明电〔2025〕7号) and 2027
+(国办发明电〔2026〕10号); dates below follow the published holiday periods.
+2027 Spring Festival starts Friday 2027-02-05 per the notice's correction.
+@param {string} start - First calendar date of the range in `YYYY-MM-DD` form.
+@param {string} end - Last calendar date of the range in `YYYY-MM-DD` form, inclusive.
+@returns {string[]} Every ISO calendar date from `start` through `end`.
+*/
 function dateRange(start, end) {
   const dates = [];
   let time = Date.parse(`${start}T00:00:00Z`);
@@ -43,15 +43,15 @@ const HOLIDAY_RANGES = Object.freeze([
 const CN_HOLIDAYS = new Set(HOLIDAY_RANGES.flatMap(([start, end]) => dateRange(start, end)));
 
 /**
- * Classify one attempt start into DeepSeek's billing period.
- *
- * Rule (official pricing page, 2026-12-23): Beijing time Monday–Friday
- * excluding Chinese statutory holidays, 09:00–12:00 and 14:00–18:00 are peak;
- * every other time is off-peak, including weekends and Chinese statutory
- * holidays in full. Off-peak is half the peak price.
- * @param {number} timeMs epoch milliseconds of the request/attempt start.
- * @returns {'peak' | 'off'} billing period.
- */
+Classify one attempt start into DeepSeek's billing period.
+
+Rule (official pricing page, 2026-12-23): Beijing time Monday–Friday
+excluding Chinese statutory holidays, 09:00–12:00 and 14:00–18:00 are peak;
+every other time is off-peak, including weekends and Chinese statutory
+holidays in full. Off-peak is half the peak price.
+@param {number} timeMs epoch milliseconds of the request/attempt start.
+@returns {'peak' | 'off'} billing period.
+*/
 export function billingPeriodAt(timeMs) {
   if (!Number.isFinite(timeMs)) {
     return 'off';
@@ -67,9 +67,9 @@ export function billingPeriodAt(timeMs) {
     return 'off';
   }
   const minutes = shanghai.getUTCHours() * 60 + shanghai.getUTCMinutes();
-  const peak =
+  const isPeak =
     (minutes >= 9 * 60 && minutes < 12 * 60) || (minutes >= 14 * 60 && minutes < 18 * 60);
-  return peak ? 'peak' : 'off';
+  return isPeak ? 'peak' : 'off';
 }
 
 export const calendarApi = Object.fromEntries([

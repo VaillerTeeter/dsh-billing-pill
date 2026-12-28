@@ -108,7 +108,7 @@
 
 ### License 合规检查
 
-- 仅运行 Node.js 检查：`license-checker --production --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;CC0-1.0;Unlicense;0BSD" --excludePrivatePackages`
+- 仅运行 Node.js 检查：`license-checker --production --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;CC0-1.0;Unlicense;0BSD;GPL-3.0-only" --excludePrivatePackages`
 - [.licensed.yml](../../../.lintrc/security/.licensed.yml) 只启用 `npm` 来源，允许的许可证与上面的列表一致
 - 实际运行时不带任何 npm 依赖；`esbuild`、ESLint、Prettier、Knip、TypeScript、CSpell 等构建与检查工具都属于开发依赖，不会打进安装包，也不参与 `--production` 许可证检查；`react`、`react-dom` 由 DSH 客户端模块表注入，不是 npm 依赖
 

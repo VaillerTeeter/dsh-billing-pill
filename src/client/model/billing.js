@@ -26,20 +26,19 @@ export const PERIODS = [
   ['peak', 'periodPeak'],
 ];
 
-export function formatTokens(value) {
-  return Number(value || 0).toLocaleString('en-US');
+export function formatTokens(value = 0) {
+  return Number(value).toLocaleString('en-US');
 }
 
-export function formatCost(units, digits = 4) {
-  const value = Number(units || 0) / COST_UNIT;
-  if (value > 0 && value < 0.000_05) {
-    return '< ¥0.0001';
-  }
-  return `¥${value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+export function formatCost(units = 0, digits = 4) {
+  const value = Number(units) / COST_UNIT;
+  return value > 0 && value < 0.00005
+    ? '< ¥0.0001'
+    : `¥${value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
-export function formatPill(units) {
-  const value = Number(units || 0) / COST_UNIT;
+export function formatPill(units = 0) {
+  const value = Number(units) / COST_UNIT;
   if (value === 0) {
     return '¥0.00';
   }
@@ -107,7 +106,8 @@ function collectDescendantIds(rootId, childrenByParent) {
   const queue = [rootId];
   while (queue.length > 0) {
     const parentId = queue.shift();
-    for (const childId of childrenByParent.get(parentId) || []) {
+    const children = childrenByParent.get(parentId) || [];
+    for (const childId of children) {
       if (visited.has(childId)) {
         continue;
       }
@@ -120,12 +120,12 @@ function collectDescendantIds(rootId, childrenByParent) {
 }
 
 /**
- * All descendant subagent Session ids of `rootId`, using Session-list rows and the parent's catalog.
- * @param {string} rootId - Session id whose descendants should be collected.
- * @param {object} byId - Session-list rows keyed by Session id.
- * @param {Array<object>} catalog - Subagent catalog entries attached to the root Session.
- * @returns {string[]} Descendant Session ids in breadth-first discovery order, without duplicates.
- */
+All descendant subagent Session ids of `rootId`, using Session-list rows and the parent's catalog.
+@param {string} rootId - Session id whose descendants should be collected.
+@param {object} byId - Session-list rows keyed by Session id.
+@param {Array<object>} catalog - Subagent catalog entries attached to the root Session.
+@returns {string[]} Descendant Session ids in breadth-first discovery order, without duplicates.
+*/
 export function collectSubagentIds(rootId, byId, catalog) {
   const childrenByParent = new Map();
   indexSubagentRows(childrenByParent, byId);
@@ -141,11 +141,11 @@ function ownValue(record, key) {
 }
 
 /**
- * Prefer the opened Session's live projections, then the list row's summary block.
- * @param {object | null | undefined} sessionsState - Sessions store state with opened projections and list rows.
- * @param {string} sessionId - Session id whose billing view should be resolved.
- * @returns {object | undefined} Live or summary billing view, or undefined when neither is valid.
- */
+Prefer the opened Session's live projections, then the list row's summary block.
+@param {object | null | undefined} sessionsState - Sessions store state with opened projections and list rows.
+@param {string} sessionId - Session id whose billing view should be resolved.
+@returns {object | undefined} Live or summary billing view, or undefined when neither is valid.
+*/
 export function billingViewOf(sessionsState, sessionId) {
   const projections = ownValue(sessionsState, 'projectionsBySession');
   const opened = ownValue(ownValue(ownValue(projections, sessionId), 'values'), PROJECTION);
@@ -166,29 +166,29 @@ function emptyPeriod() {
   };
 }
 
-function orZero(value) {
-  return value || 0;
+function numericOrZero(value = 0) {
+  return value;
 }
 
 function mergePeriod(target, source) {
   if (!source) {
     return;
   }
-  target.totalUnits += orZero(source.totalUnits);
-  target.totalTokens += orZero(source.totalTokens);
-  target.tokens.uncachedInput += orZero(source.tokens?.uncachedInput);
-  target.tokens.cacheRead += orZero(source.tokens?.cacheRead);
-  target.tokens.cacheWrite += orZero(source.tokens?.cacheWrite);
-  target.tokens.output += orZero(source.tokens?.output);
-  target.units.uncachedInput += orZero(source.bucketUnits?.uncachedInput);
-  target.units.cacheRead += orZero(source.bucketUnits?.cacheRead);
-  target.units.cacheWrite += orZero(source.bucketUnits?.cacheWrite);
-  target.units.output += orZero(source.bucketUnits?.output);
+  target.totalUnits += numericOrZero(source.totalUnits);
+  target.totalTokens += numericOrZero(source.totalTokens);
+  target.tokens.uncachedInput += numericOrZero(source.tokens?.uncachedInput);
+  target.tokens.cacheRead += numericOrZero(source.tokens?.cacheRead);
+  target.tokens.cacheWrite += numericOrZero(source.tokens?.cacheWrite);
+  target.tokens.output += numericOrZero(source.tokens?.output);
+  target.units.uncachedInput += numericOrZero(source.bucketUnits?.uncachedInput);
+  target.units.cacheRead += numericOrZero(source.bucketUnits?.cacheRead);
+  target.units.cacheWrite += numericOrZero(source.bucketUnits?.cacheWrite);
+  target.units.output += numericOrZero(source.bucketUnits?.output);
 }
 
 function mergeRoute(target, route) {
-  target.totalUnits += orZero(route.totalUnits);
-  target.totalTokens += orZero(route.totalTokens);
+  target.totalUnits += numericOrZero(route.totalUnits);
+  target.totalTokens += numericOrZero(route.totalTokens);
   mergePeriod(target.periods.off, route.periods?.off);
   mergePeriod(target.periods.peak, route.periods?.peak);
 }
@@ -208,10 +208,10 @@ function createRouteTarget(route) {
 }
 
 /**
- * Sum route breakdowns from the main Session and its subagent Sessions by route.
- * @param {Array<object>} views - Billing views whose route breakdowns should be combined.
- * @returns {Array<object>} Combined route breakdowns in first-seen route order.
- */
+Sum route breakdowns from the main Session and its subagent Sessions by route.
+@param {Array<object>} views - Billing views whose route breakdowns should be combined.
+@returns {Array<object>} Combined route breakdowns in first-seen route order.
+*/
 export function combineRoutes(views) {
   const combined = new Map();
   for (const view of views) {
@@ -224,5 +224,5 @@ export function combineRoutes(views) {
       mergeRoute(target, route);
     }
   }
-  return [...combined.values()];
+  return combined.values().toArray();
 }

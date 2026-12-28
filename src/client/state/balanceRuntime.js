@@ -137,11 +137,11 @@ function refreshBalance(runtime, ctx) {
 }
 
 /**
- * Debounced follow-up after a settled model call; replaces a pending short timer.
- * @param {object} runtime Mutable balance runtime state.
- * @param {object} ctx Browser plugin context with locale and remote services.
- * @param {number} delay Requested delay before the follow-up refresh, in milliseconds.
- */
+Debounced follow-up after a settled model call; replaces a pending short timer.
+@param {object} runtime Mutable balance runtime state.
+@param {object} ctx Browser plugin context with locale and remote services.
+@param {number} delay Requested delay before the follow-up refresh, in milliseconds.
+*/
 function scheduleRefresh(runtime, ctx, delay = BALANCE_REFRESH_SOON_MS) {
   if (runtime.soonTimer !== null) {
     clearTimeout(runtime.soonTimer);
@@ -156,26 +156,24 @@ function scheduleRefresh(runtime, ctx, delay = BALANCE_REFRESH_SOON_MS) {
 }
 
 /**
- * Next regular poll delay: 4s while visible, 60s hidden, capped exponential backoff on failures.
- * @param {object} runtime Mutable balance runtime state.
- * @param {string} visibilityState Current document visibility state.
- * @returns {number} Delay in milliseconds before the next poll.
- */
+Next regular poll delay: 4s while visible, 60s hidden, capped exponential backoff on failures.
+@param {object} runtime Mutable balance runtime state.
+@param {string} visibilityState Current document visibility state.
+@returns {number} Delay in milliseconds before the next poll.
+*/
 function computePollDelay(runtime, visibilityState) {
-  if (visibilityState !== 'visible') {
-    return BALANCE_POLL_HIDDEN_MS;
-  }
-  return Math.min(
-    BALANCE_BACKOFF_MAX_MS,
-    BALANCE_POLL_VISIBLE_MS * 2 ** Math.min(runtime.failures, 4),
-  );
+  return visibilityState === 'visible'
+    ? Math.min(BALANCE_BACKOFF_MAX_MS, BALANCE_POLL_VISIBLE_MS * 2 ** Math.min(runtime.failures, 4))
+    : BALANCE_POLL_HIDDEN_MS;
 }
 
 function disposeRuntime(runtime) {
-  if (runtime.soonTimer !== null) {
-    clearTimeout(runtime.soonTimer);
-    runtime.soonTimer = null;
+  if (runtime.soonTimer === null) {
+    return;
   }
+
+  clearTimeout(runtime.soonTimer);
+  runtime.soonTimer = null;
 }
 
 function readLedgerItems(ledger) {
@@ -206,16 +204,16 @@ async function calibrateDeepseek(runtime, ctx, deepseekTotal) {
 }
 
 /**
- * Save the manual CNY ledger. A non-null DeepSeek total is an explicit
- * recalibration: read a fresh balance first, then set the offset so that
- * DeepSeek spend equals the supplied total at that moment. Future balance
- * decreases still add to autoSpent and therefore to DeepSeek spend.
- * @param {object} runtime Mutable balance runtime state.
- * @param {object} ctx Browser plugin context with locale and remote services.
- * @param {object | null} deepseekTotal Explicit DeepSeek spend total, or null to keep the current calibration.
- * @param {object[]} items Manual ledger entries to persist.
- * @returns {Promise<object>} Result stating whether the ledger was saved or why the balance was unavailable.
- */
+Save the manual CNY ledger. A non-null DeepSeek total is an explicit
+recalibration: read a fresh balance first, then set the offset so that
+DeepSeek spend equals the supplied total at that moment. Future balance
+decreases still add to autoSpent and therefore to DeepSeek spend.
+@param {object} runtime Mutable balance runtime state.
+@param {object} ctx Browser plugin context with locale and remote services.
+@param {object | null} deepseekTotal Explicit DeepSeek spend total, or null to keep the current calibration.
+@param {object[]} items Manual ledger entries to persist.
+@returns {Promise<object>} Result stating whether the ledger was saved or why the balance was unavailable.
+*/
 async function saveLedger(runtime, ctx, deepseekTotal, items) {
   if (deepseekTotal !== null) {
     const calibrated = await calibrateDeepseek(runtime, ctx, deepseekTotal);
@@ -241,10 +239,10 @@ function subscribeListener(runtime, listener) {
 }
 
 /**
- * Single owner for the balance snapshot; the caption row and status seat share it.
- * @param {object} ctx Browser plugin context with locale, accountUi, and remote services.
- * @returns {object} Balance runtime API for refreshing, polling, subscribing, and ledger edits.
- */
+Single owner for the balance snapshot; the caption row and status seat share it.
+@param {object} ctx Browser plugin context with locale, accountUi, and remote services.
+@returns {object} Balance runtime API for refreshing, polling, subscribing, and ledger edits.
+*/
 export function createBalanceRuntime(ctx) {
   const runtime = {
     snapshot: emptySnapshot('loading'),

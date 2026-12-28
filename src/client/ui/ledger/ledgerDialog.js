@@ -90,10 +90,7 @@ function pointerEventPath(event) {
 }
 
 function isDismissTargetInside(element, target, path) {
-  if (!element) {
-    return false;
-  }
-  return path.includes(element) || element.contains(target);
+  return element ? path.includes(element) || element.contains(target) : false;
 }
 
 function useLedgerDismiss({ busy, close, panelRef, triggerRef }) {
@@ -119,8 +116,8 @@ function useLedgerDismiss({ busy, close, panelRef, triggerRef }) {
       }
       close();
     };
-    document.addEventListener('keydown', onKeyDown, true);
-    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('keydown', onKeyDown, { capture: true });
+    document.addEventListener('pointerdown', onPointerDown, { capture: true });
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('pointerdown', onPointerDown, true);
@@ -136,6 +133,7 @@ function focusTrigger(triggerRef) {
 }
 
 function ledgerHeader(t, titleId, headerTotal) {
+  const title = t('ledgerTitle');
   return h(
     'div',
     { className: 'dsh-bill-ledger-head' },
@@ -143,7 +141,7 @@ function ledgerHeader(t, titleId, headerTotal) {
       'span',
       { className: 'dsh-bill-ledger-title' },
       h(CoinIcon),
-      h('span', { id: titleId }, t('ledgerTitle')),
+      h('span', { id: titleId }, title),
     ),
     h('span', { className: 'dsh-bill-total', 'data-ledger-total': '' }, headerTotal),
   );
@@ -240,7 +238,7 @@ function ledgerFooter(t, busy, onCancel) {
     h(
       'button',
       { type: 'submit', className: BUTTON_CLASS, disabled: busy },
-      busy ? t('ledgerSaving') : t('ledgerSave'),
+      t(busy ? 'ledgerSaving' : 'ledgerSave'),
     ),
   );
 }

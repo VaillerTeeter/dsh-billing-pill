@@ -10,7 +10,7 @@ export const LEGACY_BALANCE_TRACKER_KEY = 'dsh-session-billing:balance-tracker:v
 
 function originStorage() {
   // eslint-disable-next-line n/no-unsupported-features/node-builtins -- localStorage is a browser-only API, not a Node built-in
-  return window.localStorage;
+  return localStorage;
 }
 
 function reviveTrackerEntry(entry) {
@@ -19,18 +19,18 @@ function reviveTrackerEntry(entry) {
   }
   const spent = reviveDecimal(entry.spent);
   const last = reviveDecimal(entry.last);
-  if (spent === null || last === null) {
-    return null;
-  }
-  return { spent, last };
+  return spent === null || last === null ? null : { spent, last };
 }
 
 function reviveTracker(parsed) {
   const tracker = new Map();
-  if (parsed === null || typeof parsed !== 'object' || parsed.version !== 1) {
-    return tracker;
-  }
-  if (parsed.currencies === null || typeof parsed.currencies !== 'object') {
+  if (
+    parsed === null ||
+    typeof parsed !== 'object' ||
+    parsed.version !== 1 ||
+    parsed.currencies === null ||
+    typeof parsed.currencies !== 'object'
+  ) {
     return tracker;
   }
   for (const [currency, entry] of Object.entries(parsed.currencies)) {
@@ -46,10 +46,7 @@ export function readBalanceTracker() {
   try {
     const storage = originStorage();
     const raw = storage.getItem(BALANCE_TRACKER_KEY) ?? storage.getItem(LEGACY_BALANCE_TRACKER_KEY);
-    if (raw === null) {
-      return new Map();
-    }
-    return reviveTracker(JSON.parse(raw));
+    return raw === null ? new Map() : reviveTracker(JSON.parse(raw));
   } catch {
     // Storage can be disabled or corrupted; tracking still works in memory.
   }

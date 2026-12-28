@@ -123,6 +123,7 @@ export default [
 
       'jsdoc/require-param-description': 'warn',
       'jsdoc/require-returns-description': 'warn',
+      'jsdoc/check-alignment': ['warn', { innerIndent: 0 }],
       'jsdoc/require-jsdoc': 'off',
 
       'import-x/order': [

@@ -5,7 +5,9 @@ import { stateSchema, viewSchema } from './schemas.js';
 import { createInitialState } from './state.js';
 import { viewState } from './view.js';
 
-/** Projection definition; exported so tests and inspect can refer to it. */
+/**
+Projection definition; exported so tests and inspect can refer to it.
+*/
 export const billingProjection = {
   key: PROJECTION_KEY,
   stateVersion: 1,

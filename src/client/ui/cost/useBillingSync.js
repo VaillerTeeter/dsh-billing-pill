@@ -1,6 +1,27 @@
 import { billingViewOf, isBillingView } from '../../model/billing.js';
 import { useEffect, useRef } from '../../runtime.js';
 
+async function refreshProjection(sessionsService, sessionId) {
+  try {
+    await sessionsService.refreshProjections(sessionId);
+  } catch {
+    // Best-effort refresh; keep the cached view when the request fails.
+  }
+}
+
+function projectionIdsToRefresh({ sessionsState, sessionId, mainView, childIds }) {
+  const ids = [];
+  if (!isBillingView(mainView)) {
+    ids.push(sessionId);
+  }
+  for (const childId of childIds) {
+    if (billingViewOf(sessionsState, childId) === undefined) {
+      ids.push(childId);
+    }
+  }
+  return ids;
+}
+
 export function useProjectionRefresh({
   sessionsService,
   sessionId,
@@ -16,13 +37,9 @@ export function useProjectionRefresh({
     if (sessionsService === undefined || typeof sessionsService.refreshProjections !== 'function') {
       return;
     }
-    if (!isBillingView(mainView)) {
-      sessionsService.refreshProjections(sessionId).catch(() => null);
-    }
-    for (const childId of childIds) {
-      if (billingViewOf(sessionsState, childId) === undefined) {
-        sessionsService.refreshProjections(childId).catch(() => null);
-      }
+    const ids = projectionIdsToRefresh({ sessionsState, sessionId, mainView, childIds });
+    for (const id of ids) {
+      refreshProjection(sessionsService, id);
     }
   }, [sessionId, mainView, childIds, sessionsState, sessionsService]);
 }

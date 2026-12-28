@@ -11,10 +11,10 @@ const CURRENCY_ORDER = new Map([
 ]);
 
 /**
- * Return the display symbol for a wallet currency code.
- * @param {string} currency - Wallet currency code such as CNY or USD.
- * @returns {string} Currency symbol, or the currency code followed by a space when unknown.
- */
+Return the display symbol for a wallet currency code.
+@param {string} currency - Wallet currency code such as CNY or USD.
+@returns {string} Currency symbol, or the currency code followed by a space when unknown.
+*/
 export function currencySymbol(currency) {
   return CURRENCY_SYMBOLS.get(currency) ?? `${currency} `;
 }
@@ -46,7 +46,8 @@ function groupForCurrency(groups, currency) {
 }
 
 function collectWalletGroups(groups, wallets, selectList) {
-  for (const wallet of Array.isArray(wallets) ? wallets : []) {
+  const walletList = Array.isArray(wallets) ? wallets : [];
+  for (const wallet of walletList) {
     if (wallet && typeof wallet.currency === 'string') {
       selectList(groupForCurrency(groups, wallet.currency)).push(wallet.balance);
     }
@@ -61,16 +62,18 @@ function compareCurrencyGroups(a, b) {
 }
 
 /**
- * Add normal (top-up) and bonus wallets per currency for the caption row.
- * @param {object} balance - Account balance snapshot with top-up and bonus wallet lists.
- * @returns {Array<object>} Non-empty currency groups with BigInt totals and display text, sorted for captions.
- */
+Add normal (top-up) and bonus wallets per currency for the caption row.
+@param {object} balance - Account balance snapshot with top-up and bonus wallet lists.
+@returns {Array<object>} Non-empty currency groups with BigInt totals and display text, sorted for captions.
+*/
 export function summarizeWallets(balance) {
   const groups = new Map();
   collectWalletGroups(groups, balance.value, (group) => group.recharge);
   collectWalletGroups(groups, balance.bonusWallets, (group) => group.bonus);
-  return [...groups.values()]
+  return groups
+    .values()
     .map((group) => summarizeCurrency(group))
     .filter((item) => item.hasRechargeWallet || item.totalUnits !== 0n)
-    .sort(compareCurrencyGroups);
+    .toArray()
+    .toSorted(compareCurrencyGroups);
 }

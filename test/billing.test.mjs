@@ -24,10 +24,10 @@ const FLASH_ALIAS_MODEL = 'deepseek-v4-flash';
 const FLASH_ALIAS_ROUTE = `${OFFICIAL_PROVIDER}/${FLASH_ALIAS_MODEL}`;
 
 /**
- * Epoch milliseconds for a Beijing local date-time string.
- * @param {string} local Local date-time without an offset, for example `2026-12-23T23:17:00`.
- * @returns {number} Epoch milliseconds for that instant at UTC+08:00.
- */
+Epoch milliseconds for a Beijing local date-time string.
+@param {string} local Local date-time without an offset, for example `2026-12-23T23:17:00`.
+@returns {number} Epoch milliseconds for that instant at UTC+08:00.
+*/
 const bj = (local) => Date.parse(`${local}+08:00`);
 
 const USAGE = Object.freeze({
@@ -38,25 +38,25 @@ const USAGE = Object.freeze({
   totalTokens: 8_026_515,
 });
 
-function usageEvent({ type, time, turn, step, usage, route = FLASH_ROUTE }) {
-  const [provider, ...rest] = route.split('/');
-  const model = rest.join('/');
+function usageEvent({ type, time, step, usage, route = FLASH_ROUTE }) {
   if (type === ASSISTANT_ATTEMPT) {
     return {
       type,
       time,
       data: {
-        turn,
+        turn: 1,
         step,
         stream: [{ type: 'chunk', time, chunk: { type: 'usage', usage } }],
       },
     };
   }
+  const [provider, ...rest] = route.split('/');
+  const model = rest.join('/');
   return {
     type,
     time,
     data: {
-      turn,
+      turn: 1,
       step,
       message: { source: { provider, model } },
       usage,

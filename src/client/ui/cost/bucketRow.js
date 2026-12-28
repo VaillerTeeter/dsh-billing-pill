@@ -6,6 +6,7 @@ export function BucketRow({ bucket, label, tokens, units, rateText, t }) {
     return null;
   }
   const cost = formatCost(units);
+  const costText = rateText === undefined ? '—' : `= ${cost}`;
   return h(
     'div',
     { className: 'dsh-bill-bucket', 'data-bucket': bucket },
@@ -15,8 +16,6 @@ export function BucketRow({ bucket, label, tokens, units, rateText, t }) {
       { className: 'dsh-bill-bucket-calc' },
       `${formatTokens(tokens)} tok × ${rateText || '—'}/M`,
     ),
-    rateText === undefined
-      ? h('span', { className: 'dsh-bill-bucket-cost' }, '—')
-      : h('span', { className: 'dsh-bill-bucket-cost' }, `= ${cost}`),
+    h('span', { className: 'dsh-bill-bucket-cost' }, costText),
   );
 }

@@ -15,26 +15,28 @@ import { titlebarBalanceSlot } from './titlebarSlot.js';
 
 function useTitlebarPortalMount(setTarget) {
   useEffect(() => {
-    let cancelled = false;
+    let isCancelled = false;
     let current = titlebarBalanceSlot();
     setTarget(current);
     if (current === null) {
       // The Windows caption menubar mounts after the shell overlay exists;
       // body childList tells us when that host (or a replacement) arrives.
       const observer = new MutationObserver(() => {
-        if (cancelled) {
+        if (isCancelled) {
           return;
         }
         const next = titlebarBalanceSlot();
-        if (next !== null) {
-          current = next;
-          setTarget(next);
-          observer.disconnect();
+        if (next === null) {
+          return;
         }
+
+        current = next;
+        setTarget(next);
+        observer.disconnect();
       });
       observer.observe(document.body, { childList: true });
       return () => {
-        cancelled = true;
+        isCancelled = true;
         observer.disconnect();
         if (current?.parentNode) {
           current.remove();
@@ -42,7 +44,7 @@ function useTitlebarPortalMount(setTarget) {
       };
     }
     return () => {
-      cancelled = true;
+      isCancelled = true;
       if (current?.parentNode) {
         current.remove();
       }
@@ -52,34 +54,35 @@ function useTitlebarPortalMount(setTarget) {
 
 function useBalancePolling(balanceRuntime) {
   useEffect(() => {
-    let stopped = false;
+    let isStopped = false;
     let timer = null;
     const clear = () => {
-      if (timer !== null) {
-        clearTimeout(timer);
-        timer = null;
+      if (timer === null) {
+        return;
       }
+
+      clearTimeout(timer);
+      timer = null;
     };
     function schedule(delay) {
       clear();
-      if (!stopped) {
+      if (!isStopped) {
         timer = setTimeout(run, delay);
       }
     }
-    function run() {
+    async function run() {
       clear();
-      if (stopped) {
+      if (isStopped) {
         return;
       }
-      balanceRuntime
-        .refresh()
-        .then(() => {
-          if (!stopped) {
-            schedule(balanceRuntime.pollDelay(document.visibilityState));
-          }
-          return null;
-        })
-        .catch(() => null);
+      try {
+        await balanceRuntime.refresh();
+        if (!isStopped) {
+          schedule(balanceRuntime.pollDelay(document.visibilityState));
+        }
+      } catch {
+        // Best-effort polling; keep the previous snapshot and retry next tick.
+      }
     }
     const onFocus = () => run();
     const onVisibility = () => {
@@ -93,7 +96,7 @@ function useBalancePolling(balanceRuntime) {
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      stopped = true;
+      isStopped = true;
       clear();
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -315,8 +318,8 @@ export function TitlebarBalance({ t, balanceRuntime }) {
 
   useTitlebarPortalMount(setTarget);
   useBalancePolling(balanceRuntime);
-  const showVisual = snapshot.status !== 'signed-out';
-  useTargetVisibility(target, showVisual);
+  const isShowVisual = snapshot.status !== 'signed-out';
+  useTargetVisibility(target, isShowVisual);
   useCloseLedgerWhenUnavailable(snapshot.status, ledgerOpen, setLedgerOpen);
 
   if (target === null) {

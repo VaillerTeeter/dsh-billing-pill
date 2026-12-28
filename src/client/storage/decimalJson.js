@@ -3,13 +3,15 @@ export function serializeDecimal(decimal) {
 }
 
 export function reviveDecimal(value) {
-  if (value === null || typeof value !== 'object') {
-    return null;
-  }
-  if (typeof value.units !== 'string' || !/^-?\d+$/.test(value.units)) {
-    return null;
-  }
-  if (!Number.isInteger(value.scale) || value.scale < 0 || value.scale > 18) {
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    typeof value.units !== 'string' ||
+    !/^-?\d+$/.test(value.units) ||
+    !Number.isSafeInteger(value.scale) ||
+    value.scale < 0 ||
+    value.scale > 18
+  ) {
     return null;
   }
   try {
