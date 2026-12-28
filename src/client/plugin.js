@@ -1,7 +1,7 @@
 import { NS } from './constants.js';
 import { EN, ZH } from './i18n/index.js';
-import { createBalanceRuntime } from './state/balance-runtime.js';
-import { installStyles } from './styles/install-styles.js';
+import { createBalanceRuntime } from './state/balanceRuntime.js';
+import { installStyles } from './styles/installStyles.js';
 import { SessionCostPill } from './ui/cost/sessionCostPill.js';
 import { TitlebarBalance } from './ui/titlebar/titlebarBalance.js';
 

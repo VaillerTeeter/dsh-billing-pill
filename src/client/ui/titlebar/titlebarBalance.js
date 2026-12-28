@@ -11,7 +11,7 @@ import {
 import { TITLEBAR_BALANCE_STYLE, TITLEBAR_SPENT_BUTTON_CSS } from '../../styles/titlebar.js';
 import { LedgerDialog } from '../ledger/ledgerDialog.js';
 
-import { titlebarBalanceSlot } from './titlebar-slot.js';
+import { titlebarBalanceSlot } from './titlebarSlot.js';
 
 function useTitlebarPortalMount(setTarget) {
   useEffect(() => {

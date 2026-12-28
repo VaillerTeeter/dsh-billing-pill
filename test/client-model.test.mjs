@@ -30,14 +30,14 @@ import {
   LEGACY_BALANCE_TRACKER_KEY,
   readBalanceTracker,
   writeBalanceTracker,
-} from '../src/client/storage/balance-tracker.js';
-import { reviveDecimal, serializeDecimal } from '../src/client/storage/decimal-json.js';
+} from '../src/client/storage/balanceTracker.js';
+import { reviveDecimal, serializeDecimal } from '../src/client/storage/decimalJson.js';
 import {
   LEGACY_SPENT_LEDGER_KEY,
   SPENT_LEDGER_KEY,
   readSpentLedger,
   writeSpentLedger,
-} from '../src/client/storage/spent-ledger.js';
+} from '../src/client/storage/spentLedger.js';
 
 const FLASH_MODEL = 'deepseek-flash';
 const MANUAL_ENTRY_NAME = 'manual entry';

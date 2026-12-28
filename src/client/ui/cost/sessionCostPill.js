@@ -11,8 +11,8 @@ import {
   usageFingerprintOf,
 } from './billingSummary.js';
 import { CostDialog } from './costDialog.js';
-import { useBillDialog } from './use-bill-dialog.js';
-import { useBalanceRefresh, useProjectionRefresh } from './use-billing-sync.js';
+import { useBillDialog } from './useBillDialog.js';
+import { useBalanceRefresh, useProjectionRefresh } from './useBillingSync.js';
 
 function pillAnchor({ rootRef, anchorName, open, panelId, aria, pillText, toggle }) {
   return h(

@@ -11,8 +11,8 @@ import {
   subtractDecimals,
 } from '../money/decimal.js';
 import { summarizeWallets } from '../money/wallets.js';
-import { readBalanceTracker, writeBalanceTracker } from '../storage/balance-tracker.js';
-import { readSpentLedger, writeSpentLedger } from '../storage/spent-ledger.js';
+import { readBalanceTracker, writeBalanceTracker } from '../storage/balanceTracker.js';
+import { readSpentLedger, writeSpentLedger } from '../storage/spentLedger.js';
 
 function zero() {
   return { units: 0n, scale: 0 };

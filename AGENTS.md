@@ -158,14 +158,14 @@ dsh-billing-pill/
 │  │  │  ├─ decimal.js  # BigInt decimal parsing, addition/comparison, truncation/formatting, and user-amount validation.
 │  │  │  └─ wallets.js  # Merges recharge and bonus wallets by currency and builds display text.
 │  │  ├─ state/
-│  │  │  └─ balance-runtime.js  # Single balance snapshot: merged refreshes, auto accumulation, calibration, debounce, and backoff.
+│  │  │  └─ balanceRuntime.js  # Single balance snapshot: merged refreshes, auto accumulation, calibration, debounce, and backoff.
 │  │  ├─ storage/
-│  │  │  ├─ balance-tracker.js  # Reads/writes auto-accumulated spend under dsh-billing-pill:balance-tracker:v1.
-│  │  │  ├─ decimal-json.js  # Serializes/restores decimal {units, scale} values as JSON.
-│  │  │  └─ spent-ledger.js  # Reads/writes manual entries and calibration offsets under dsh-billing-pill:spent-ledger:v1.
+│  │  │  ├─ balanceTracker.js  # Reads/writes auto-accumulated spend under dsh-billing-pill:balance-tracker:v1.
+│  │  │  ├─ decimalJson.js  # Serializes/restores decimal {units, scale} values as JSON.
+│  │  │  └─ spentLedger.js  # Reads/writes manual entries and calibration offsets under dsh-billing-pill:spent-ledger:v1.
 │  │  ├─ styles/
 │  │  │  ├─ cost.js  # Styles for the cost pill, detail panel, and total-spend editor.
-│  │  │  ├─ install-styles.js  # Mounts and removes the plugin stylesheet.
+│  │  │  ├─ installStyles.js  # Mounts and removes the plugin stylesheet.
 │  │  │  └─ titlebar.js  # Inline title-bar balance styles and total-spend button CSS.
 │  │  └─ ui/
 │  │     ├─ coinIcon.js  # Shared coin icon for cost and total-spend UI.
@@ -175,13 +175,13 @@ dsh-billing-pill/
 │  │     │  ├─ costDialog.js  # Portal dialog showing the full cost breakdown.
 │  │     │  ├─ routeBlock.js  # Renders a route peak/off-peak breakdown and unpriced warnings.
 │  │     │  ├─ sessionCostPill.js  # Composer cost pill that reads main/subagent projections and sums costs.
-│  │     │  ├─ use-bill-dialog.js  # Cost dialog open/close, outside click/Escape handling, and focus management.
-│  │     │  └─ use-billing-sync.js  # Effects that refresh missing projections and request balance refreshes after usage changes.
+│  │     │  ├─ useBillDialog.js  # Cost dialog open/close, outside click/Escape handling, and focus management.
+│  │     │  └─ useBillingSync.js  # Effects that refresh missing projections and request balance refreshes after usage changes.
 │  │     ├─ ledger/
 │  │     │  ├─ ledgerDialog.js  # Total-spend editor dialog for DeepSeek calibration and other manual entries.
 │  │     │  └─ ledgerForm.js  # Ledger draft initialization, validation, and save result helpers.
 │  │     └─ titlebar/
-│  │        ├─ titlebar-slot.js  # Finds the mount point after the Windows title-bar menubar inside its shadow root.
+│  │        ├─ titlebarSlot.js  # Finds the mount point after the Windows title-bar menubar inside its shadow root.
 │  │        └─ titlebarBalance.js  # Title-bar balance/total-spend text and button, portal, polling, and accessibility status.
 │  ├─ host/
 │  │  ├─ calendar.js  # 2026/2027 statutory holidays and Beijing-time peak/off-peak period rules.

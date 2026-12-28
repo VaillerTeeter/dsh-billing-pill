@@ -1,4 +1,4 @@
-import { reviveDecimal, serializeDecimal } from './decimal-json.js';
+import { reviveDecimal, serializeDecimal } from './decimalJson.js';
 
 // Local, per-browser-origin tracker. Each refresh compares the raw wallet
 // totals with the previous observation: only a decrease becomes spend;

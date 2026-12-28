@@ -130,7 +130,7 @@
 
 - Host：`src/index.js` 与 `src/host/plugin.js` —— 导出 `billingProjection` 并注册到 `ctx.sessionProjections`，键为 `sessionBilling`，`stateVersion: 1`，并带客户端可见 `wire.view`。价目、节假日、状态折叠、视图与 schema 分别位于 `src/host/pricing.js`、`src/host/calendar.js`、`src/host/projection/`。
 - Client：`src/client/plugin.js` —— 在 `conversation.composer.dock` 注册 `id: "cost", order: 2` 的条目；通过 `useProjection("sessionBilling")` 读取主会话，通过 `useProjection("subagentCatalog")` + `useSessions` 汇总后代子代理。费用胶囊、明细对话框、标题栏余额和总花费编辑器位于 `src/client/ui/`。
-- 标题栏余额：在同一客户端的 `shell.overlay` 注册一个只负责 portal 的根级条目；使用 `ctx.remote.account.getBalance(ctx.accountUi.clientMetadata(locale))` 读取钱包，`BigInt` 按币种累加充值/赠金余额并沿用平台两位小数（不足 ¥0.01 / $0.01 显示 `<¥0.01`）格式，避免浮点误差。精确小数运算在 `src/client/money/`，本地累计与账本存储在 `src/client/storage/`，余额快照与轮询在 `src/client/state/balance-runtime.js`。
+- 标题栏余额：在同一客户端的 `shell.overlay` 注册一个只负责 portal 的根级条目；使用 `ctx.remote.account.getBalance(ctx.accountUi.clientMetadata(locale))` 读取钱包，`BigInt` 按币种累加充值/赠金余额并沿用平台两位小数（不足 ¥0.01 / $0.01 显示 `<¥0.01`）格式，避免浮点误差。精确小数运算在 `src/client/money/`，本地累计与账本存储在 `src/client/storage/`，余额快照与轮询在 `src/client/state/balanceRuntime.js`。
 - 历史会话补偿：插件安装前就打开过的会话，客户端投影仓里可能只有旧缓存摘要（没有 `sessionBilling` 键），直接切换过去会暂时没有数据。组件发现当前会话或某个子代理缺少 `sessionBilling` 时，会调用 `ctx.sessions.refreshProjections(sessionId)` 请求 `session.projections`，让 Host 从完整会话日志现算精确基线（含峰谷分桶）；子代理的缺失摘要也用同一方式补齐。无需重启 DSH，也不需要重新生成统计缓存。
 
 ### 开发与验证

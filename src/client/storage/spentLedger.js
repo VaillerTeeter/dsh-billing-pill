@@ -1,4 +1,4 @@
-import { reviveDecimal, serializeDecimal } from './decimal-json.js';
+import { reviveDecimal, serializeDecimal } from './decimalJson.js';
 
 // Manual ledger: a CNY DeepSeek calibration offset plus arbitrary
 // "name + amount" entries (all CNY). The displayed DeepSeek spend stays

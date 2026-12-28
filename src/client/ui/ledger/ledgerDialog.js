@@ -9,7 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from '../../runtime.js';
-import { makeLedgerId } from '../../storage/spent-ledger.js';
+import { makeLedgerId } from '../../storage/spentLedger.js';
 import { CoinIcon } from '../coinIcon.js';
 
 import {
