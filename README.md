@@ -6,6 +6,12 @@
 
 同时在 **Windows 标题栏的“应用 / 编辑”菜单右侧**（紧挨“编辑”按钮右边）显示 **`余额 ¥xx.xx`** 和可点击的 **`总花费 ¥x.xx`**。剩余余额 = 充值余额 + 赠金余额（按币种分别合计）；总花费 = **DeepSeek 已花费 + 其他手动条目（人民币）**。
 
+## 安装与更新
+
+在 DSH 桌面端打开 **插件**，点击 **添加插件**，在输入框中填写 `dsh-billing-pill` 并安装；完成后点击 **立即启用**。
+
+插件通过 npm 发布。后续发布新版本后，在 **插件** 页面打开本插件，通过 **版本** 区块中的 **更新** 按钮手动更新；不会自动升级。
+
 ## 功能
 
 - 入口：`对话` 页面 → 输入框下方 → `≈ ¥x.xx`（`data-composer-stat="cost"`，紧跟“会话统计”“Token 用量”之后）。
@@ -135,7 +141,7 @@
 
 ### 开发与验证
 
-需要 Node.js 22 或更高版本与 npm。`esbuild` 与各类 lint/检查工具都只是开发依赖，由 Dependabot 按 npm、pip 与 GitHub Actions 清单提示升级；安装到 DSH 的 `tgz` 已包含构建好的 `lib/client.js`，运行时不需要安装依赖或再构建。
+需要 Node.js 22.13 或更高版本与 npm。`esbuild` 与各类 lint/检查工具都只是开发依赖，由 Dependabot 按 npm、pip 与 GitHub Actions 清单提示升级；安装到 DSH 的 `tgz` 已包含构建好的 `lib/client.js`，运行时不需要安装依赖或再构建。
 
 ```powershell
 npm install
@@ -149,6 +155,12 @@ Host 端（`src/index.js`、`src/host/`、`src/shared/`）由 Node 直接加载 
 ## CI 检查说明
 
 > 详细的 CI 检查规则文档已独立维护，请参阅 [ci-checks.md](.github/docs/ci/ci-checks.md)。
+
+## 发布
+
+更新 `package.json` 的 `version` 后推送对应 tag（使用 `vX.Y.Z` 格式）；`Publish npm` 工作流会校验 tag 与版本一致，运行测试后使用 GitHub Actions 的 `NPM_TOKEN` secret 发布带 provenance 的包。
+
+首次和后续发布都只通过推送 `v*` tag 触发该工作流；不要从本地手动执行 `npm publish`。
 
 ## 相关链接
 

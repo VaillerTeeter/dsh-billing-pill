@@ -5,6 +5,8 @@ import { CoinIcon as coinIcon } from '../coinIcon.js';
 
 import { RouteBlock } from './routeBlock.js';
 
+const NOTE_KEYS = ['noteScope', 'notePeriod', 'noteExcluded', 'noteActual', 'noteRounding'];
+
 function dialogHeader({ totalUnits, caveatMark, t }) {
   return h(
     'div',
@@ -19,6 +21,7 @@ function dialogHeader({ totalUnits, caveatMark, t }) {
 }
 
 function costSummary({ mainUnits, subUnits, subagentCount, t }) {
+  const subagentAmount = formatCost(subUnits);
   return h(
     'dl',
     { className: 'dsh-bill-summary' },
@@ -28,7 +31,7 @@ function costSummary({ mainUnits, subUnits, subagentCount, t }) {
     h(
       'dd',
       { 'data-bill-subagents': '' },
-      t('subagentValue', { count: subagentCount, amount: formatCost(subUnits) }),
+      t('subagentValue', { count: subagentCount, amount: subagentAmount }),
     ),
   );
 }
@@ -69,19 +72,12 @@ function routesSection({ routes, t }) {
 }
 
 function costNotes({ calendarYear, t }) {
+  const notes = NOTE_KEYS.map((key) => h('li', { key }, t(key)));
   return h(
     'div',
     { className: 'dsh-bill-notes' },
     h('div', { className: 'dsh-bill-notes-title' }, t('notesTitle')),
-    h(
-      'ul',
-      null,
-      h('li', null, t('noteScope')),
-      h('li', null, t('notePeriod')),
-      h('li', null, t('noteExcluded')),
-      h('li', null, t('noteActual')),
-      h('li', null, t('noteRounding')),
-    ),
+    h('ul', null, notes),
     h('div', { className: 'dsh-bill-foot' }, t('calendarNote', { year: calendarYear })),
   );
 }

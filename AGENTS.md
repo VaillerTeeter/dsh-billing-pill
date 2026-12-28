@@ -10,7 +10,7 @@ it also shows account balance and a tracked total-spend view in the title bar.
 
 The cost is an estimate based on DeepSeek's official CNY list prices and is
 not an official bill or actual account deduction. The plugin requires DSH
-`^0.3.0-rc.4`; building, linting, and testing require Node.js `>=22`.
+`^0.3.0-rc.4`; building, linting, and testing require Node.js `>=22.13`.
 
 ## Nature
 
@@ -102,7 +102,8 @@ dsh-billing-pill/
 │  │  ├─ feature_request_en.md  # English feature request issue template.
 │  │  └─ feature_request_zh.md  # Chinese feature request issue template.
 │  └─ workflows/
-│     └─ lint.yml  # GitHub Actions lint workflow: 17 checks plus the all-checks summary gate.
+│     ├─ lint.yml  # GitHub Actions lint workflow: 17 checks plus the all-checks summary gate.
+│     └─ publish.yml  # GitHub Actions npm publish workflow triggered by v* tags using NPM_TOKEN.
 ├─ .lintrc/
 │  ├─ data-formats/
 │  │  └─ yaml/
@@ -115,7 +116,7 @@ dsh-billing-pill/
 │  │  ├─ biome.json  # Strict Biome lint/format configuration and ignore rules.
 │  │  ├─ knip.json  # Knip configuration for unused files, dependencies, exports, and dead code.
 │  │  ├─ javascript/
-│  │  │  └─ .eslintrc-js.json  # Strict ESLint configuration for JavaScript sources and tests.
+│  │  │  └─ eslint.config.js  # Strict ESLint 10 flat configuration for JavaScript sources and tests.
 │  │  └─ prettier/
 │  │     └─ .prettierrc  # Prettier formatting configuration shared by JS, JSON, Markdown, and YAML.
 │  ├─ general/

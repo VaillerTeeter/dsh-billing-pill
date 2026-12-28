@@ -17,10 +17,7 @@ export function useBillDialog() {
     }
     const dismissOutside = (event) => {
       const { target } = event;
-      if (rootRef.current?.contains(target)) {
-        return;
-      }
-      if (panelRef.current?.contains(target)) {
+      if (rootRef.current?.contains(target) || panelRef.current?.contains(target)) {
         return;
       }
       setOpen(false);
@@ -35,9 +32,9 @@ export function useBillDialog() {
         trigger.focus();
       }
     };
-    document.addEventListener('pointerdown', dismissOutside, true);
-    document.addEventListener('click', dismissOutside, true);
-    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('pointerdown', dismissOutside, { capture: true });
+    document.addEventListener('click', dismissOutside, { capture: true });
+    document.addEventListener('keydown', onKeyDown, { capture: true });
     return () => {
       document.removeEventListener('pointerdown', dismissOutside, true);
       document.removeEventListener('click', dismissOutside, true);

@@ -6,7 +6,9 @@ import { installStyles } from './styles/installStyles.js';
 import { SessionCostPill } from './ui/cost/sessionCostPill.js';
 import { TitlebarBalance } from './ui/titlebar/titlebarBalance.js';
 
-/** Client plugin API returned from the DSH loader factory. */
+/**
+Client plugin API returned from the DSH loader factory.
+*/
 export const inject = ['slots', 'locale', 'sessions', 'remote', 'remote.account', 'accountUi'];
 
 function disposeBalanceRuntime(balanceRuntime) {

@@ -40,14 +40,16 @@ function periodBuckets({ route, periodKey, period, t }) {
 }
 
 function periodBlock({ route, periodKey, periodLabel, period, t }) {
+  const periodTitle = t(periodLabel);
+  const periodCost = route.priced ? `≈ ${formatCost(period.totalUnits)}` : null;
   return h(
     'div',
     { className: 'dsh-bill-period', key: periodKey, 'data-period': periodKey },
     h(
       'div',
       { className: 'dsh-bill-period-head' },
-      h('span', null, t(periodLabel)),
-      route.priced ? h('span', null, `≈ ${formatCost(period.totalUnits)}`) : null,
+      h('span', null, periodTitle),
+      periodCost === null ? null : h('span', null, periodCost),
     ),
     h('div', { className: 'dsh-bill-buckets' }, periodBuckets({ route, periodKey, period, t })),
   );

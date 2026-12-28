@@ -42,10 +42,10 @@ import {
 const FLASH_MODEL = 'deepseek-flash';
 const MANUAL_ENTRY_NAME = 'manual entry';
 
-const view = (units, tokens, unpriced = 0) => ({
+const view = (units, tokens) => ({
   totalUnits: units,
   totalTokens: tokens,
-  unpricedTokens: unpriced,
+  unpricedTokens: 0,
   routes: [],
 });
 
@@ -231,28 +231,32 @@ test('persisted decimal strings round-trip exactly and malformed entries are rej
   assert.equal(reviveDecimal(null), null);
 });
 
-const legacyTrackerJson = (spent, last) =>
-  JSON.stringify({
+function legacyTrackerJson(spent, last) {
+  const spentValue = serializeDecimal(parseDecimal(spent));
+  const lastValue = serializeDecimal(parseDecimal(last));
+  return JSON.stringify({
     version: 1,
     currencies: Object.fromEntries([
       [
         'CNY',
         {
-          spent: serializeDecimal(parseDecimal(spent)),
-          last: serializeDecimal(parseDecimal(last)),
+          spent: spentValue,
+          last: lastValue,
         },
       ],
     ]),
   });
+}
 
-const legacyLedgerJson = () =>
-  JSON.stringify({
+function legacyLedgerJson() {
+  const offsetValue = serializeDecimal(parseDecimal('1.5'));
+  const amountValue = serializeDecimal(parseDecimal('2.25'));
+  return JSON.stringify({
     version: 1,
-    offsets: Object.fromEntries([['CNY', serializeDecimal(parseDecimal('1.5'))]]),
-    items: [
-      { id: 'legacy', name: MANUAL_ENTRY_NAME, amount: serializeDecimal(parseDecimal('2.25')) },
-    ],
+    offsets: Object.fromEntries([['CNY', offsetValue]]),
+    items: [{ id: 'legacy', name: MANUAL_ENTRY_NAME, amount: amountValue }],
   });
+}
 
 const createStorageWindow = (store) => ({
   localStorage: {
@@ -271,7 +275,11 @@ test('legacy billing storage keys are read once and migrated on the next write',
     [LEGACY_BALANCE_TRACKER_KEY, legacyTrackerJson('12.34', '56.78')],
     [LEGACY_SPENT_LEDGER_KEY, legacyLedgerJson()],
   ]);
-  globalThis.window = createStorageWindow(store);
+  Reflect.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: createStorageWindow(store).localStorage,
+    writable: true,
+  });
   try {
     assert.equal(BALANCE_TRACKER_KEY, 'dsh-billing-pill:balance-tracker:v1');
     assert.equal(SPENT_LEDGER_KEY, 'dsh-billing-pill:spent-ledger:v1');
@@ -300,6 +308,6 @@ test('legacy billing storage keys are read once and migrated on the next write',
     assert.equal(decimalToPlainString(reread.offsets.get('CNY')), '1.5');
     assert.equal(reread.items[0].name, MANUAL_ENTRY_NAME);
   } finally {
-    Reflect.deleteProperty(globalThis, 'window');
+    Reflect.deleteProperty(globalThis, 'localStorage');
   }
 });

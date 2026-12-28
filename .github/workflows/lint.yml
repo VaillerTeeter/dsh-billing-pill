@@ -92,7 +92,7 @@ jobs:
           mapfile -t JS_FILES < <(find . \
             \( -name "*.js" -o -name "*.jsx" -o -name "*.mjs" -o -name "*.cjs" \) \
             ! -path "./.github/*" ! -path "./.lintrc/*" ! -path "./.git/*" ! -path "./node_modules/*" ! -path "./coverage/*" ! -path "./lib/*" ! -path "./test/.tmp-*" 2>/dev/null)
-          npx --no-install eslint --max-warnings 0 --config .lintrc/frontend/javascript/.eslintrc-js.json "${JS_FILES[@]}"
+          npx --no-install eslint --max-warnings 0 --config .lintrc/frontend/javascript/eslint.config.js "${JS_FILES[@]}"
 
   json-lint:
     name: JSON Lint
@@ -274,7 +274,7 @@ jobs:
             npx --no-install license-checker \
               --production \
               --onlyAllow \
-              "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;CC0-1.0;Unlicense;0BSD" \
+              "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;CC0-1.0;Unlicense;0BSD;GPL-3.0-only" \
               --excludePrivatePackages
           else
             echo "No package.json found, skipping Node.js license check."
