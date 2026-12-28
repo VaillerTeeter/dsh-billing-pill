@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | `markdown-lint` | Markdown 格式 | markdownlint-cli2；[.markdownlint.json](../../../.lintrc/docs/markdown/.markdownlint.json) |
 | `yaml-lint` | YAML 语法与格式 | action-yamllint；[.yamllint.yml](../../../.lintrc/general/.yamllint.yml) |
-| `js-lint` | JavaScript 格式化与静态分析 | Prettier；[.eslintrc-js.json](../../../.lintrc/frontend/javascript/.eslintrc-js.json) |
+| `js-lint` | JavaScript 格式化与静态分析 | Prettier；[eslint.config.js](../../../.lintrc/frontend/javascript/eslint.config.js) |
 | `json-lint` | JSON 语法与格式 | jsonlint、Prettier |
 | `github-actions-lint` | GitHub Actions 工作流 | actionlint + ShellCheck |
 | `secret-scan` | 密钥与凭据泄露 | Gitleaks；[.gitleaks.toml](../../../.lintrc/security/.gitleaks.toml) |
@@ -116,7 +116,7 @@
 
 ## JavaScript 代码检查说明
 
-`js-lint` 使用 Node.js 22，通过 `npm ci` 安装 `package.json` 中声明的 ESLint 8、Prettier 3 及配置引用的插件，再以 `npx --no-install` 调用，对 `*.js / *.jsx / *.mjs / *.cjs` 执行两层检查。
+`js-lint` 使用 Node.js 22，通过 `npm ci` 安装 `package.json` 中声明的 ESLint 10、Prettier 3 及配置引用的插件，再以 `npx --no-install` 调用，对 `*.js / *.jsx / *.mjs / *.cjs` 执行两层检查。
 
 - 排除：`.github/`、`.lintrc/`、`.git/`、`node_modules/`、`coverage/`、`lib/`、`test/.tmp-*`
 - Prettier 仅检查格式；ESLint 以 `--max-warnings 0` 运行，任何 warning 或 error 都会失败
@@ -139,12 +139,11 @@
 
 ### ESLint
 
-配置：[.eslintrc-js.json](../../../.lintrc/frontend/javascript/.eslintrc-js.json)
+配置：[eslint.config.js](../../../.lintrc/frontend/javascript/eslint.config.js)（ESLint 10 flat config）
 
-- 环境：`es2022`、`node`、`browser`；ESM 模块并启用 JSX 解析（`ecmaFeatures.jsx: true`）
-- Parser：ES2022、ESM 模块
-- 继承：`eslint:recommended`、`plugin:import/recommended`、`plugin:unicorn/recommended`、`plugin:sonarjs/recommended`、`plugin:security/recommended-legacy`、`plugin:promise/recommended`、`plugin:n/recommended`、`plugin:jsdoc/recommended`
-- 插件：`import`、`unicorn`、`sonarjs`、`security`、`promise`、`n`、`jsdoc`
+- 语言选项：ES2022、ESM 模块并启用 JSX 解析（`ecmaFeatures.jsx: true`）；全局变量合并 `globals.es2022`、`globals.node`、`globals.browser`
+- 继承：`@eslint/js` 的 `recommended`、`eslint-plugin-import-x` 的 `flatConfigs.recommended`、`eslint-plugin-unicorn` 的 `recommended`、`eslint-plugin-sonarjs` 的 `recommended`、`eslint-plugin-security` 的 `recommended`、`eslint-plugin-promise` 的 `flat/recommended`、`eslint-plugin-n` 的 `flat/recommended`、`eslint-plugin-jsdoc` 的 `flat/recommended`
+- 插件：`import-x`、`unicorn`、`sonarjs`、`security`、`promise`、`n`、`jsdoc`（均通过 flat config 原生加载）
 
 主要严格规则：
 
@@ -155,7 +154,7 @@
 | 代码质量 | `no-param-reassign`、`no-shadow`、`no-use-before-define`、`require-await`、`eqeqeq`、`curly: all` 等 |
 | 规模限制 | `max-params: 5`、`max-lines: 500`、`max-lines-per-function: 60`、`max-depth: 3`、`max-nested-callbacks: 3` |
 | 复杂度 | `complexity: 10`、`sonarjs/cognitive-complexity` 推荐规则启用 |
-| 导入 | `import/order`（按字母排序并强制分组空行）、`import/no-cycle`、`import/no-duplicates`、`import/no-self-import` |
+| 导入 | `import-x/order`（按字母排序并强制分组空行）、`import-x/no-cycle`、`import-x/no-duplicates`、`import-x/no-self-import` |
 | 命名 | `unicorn/filename-case` 要求 `kebab-case` 或 `camelCase`；`camelcase` 要求属性也遵守 |
 
 ESLint、Prettier 均为严格校验；当前源码即使存在风格或复杂度问题也不会被配置豁免，需要按 CI 报错修正代码。
@@ -178,7 +177,7 @@ ESLint、Prettier 均为严格校验；当前源码即使存在风格或复杂�
 
 ## Knip 死代码检测说明
 
-使用 `devDependencies` 中固定版本的 `knip@5.38.0` 与兼容的 `typescript@5.9.3` 检查未使用文件、依赖、导出、未解析导入、重复导出等；配置中全部规则均为 `error`，且 `includeEntryExports: true`。两者都由 Dependabot 提示升级，不兼容的大版本会先经过 CI 验证。
+使用 `devDependencies` 中固定版本的 `knip@6.59.0` 检查未使用文件、依赖、导出、未解析导入、重复导出等；配置中全部规则均为 `error`，且 `includeEntryExports: true`。`src/index.js` 的公共入口导出通过 JSDoc `@public` 显式标记，Knip 据此保留公开 API，不使用文件级忽略规则。Knip 由 Dependabot 提示升级，不兼容的大版本会先经过 CI 验证。
 
 配置：[knip.json](../../../.lintrc/frontend/knip.json)
 
@@ -187,6 +186,7 @@ ESLint、Prettier 均为严格校验；当前源码即使存在风格或复杂�
 | 入口 | `src/index.js`、`src/client/index.js`、`scripts/build-client.mjs`、`test/**/*.mjs` |
 | 分析范围 | `src/**/*.js`、`scripts/**/*.mjs`、`test/**/*.mjs` |
 | 忽略路径 | `.github/**`、`.lintrc/**`、`.vscode/**`、`node_modules/**`、`lib/**`、`dist/**`、`build/**`、`coverage/**`、`test/.tmp-*/**`、`*.config.{js,ts,mjs,cjs}`、`eslint.config.*`、`prettier.config.*` |
+| 公共导出 | `src/index.js` 的公共入口导出通过 JSDoc `@public` 标记为公开 API |
 | 外部注入依赖 | `esbuild`（通过 CLI 路径调用）、`react` 与 `react-dom`（由 DSH 客户端模块表注入） |
 
 ## Vale 文档质量检查说明

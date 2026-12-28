@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
 
   "entry": [
     "src/index.js",
@@ -28,17 +28,19 @@
   "ignoreDependencies": [
     "@commitlint/cli",
     "@commitlint/config-conventional",
+    "@eslint/js",
     "@prantlf/jsonlint",
     "conventional-changelog-conventionalcommits",
     "esbuild",
     "eslint",
-    "eslint-plugin-import",
+    "eslint-plugin-import-x",
     "eslint-plugin-jsdoc",
     "eslint-plugin-n",
     "eslint-plugin-promise",
     "eslint-plugin-security",
     "eslint-plugin-sonarjs",
     "eslint-plugin-unicorn",
+    "globals",
     "prettier",
     "react",
     "react-dom"
@@ -56,7 +58,6 @@
     "unresolved": "error",
     "exports": "error",
     "nsExports": "error",
-    "classMembers": "error",
     "types": "error",
     "nsTypes": "error",
     "enumMembers": "error",
