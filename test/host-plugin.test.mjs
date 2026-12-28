@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+
 import { apply, billingProjection, inject } from '../src/index.js';
 
 test('Host apply registers the sessionBilling projection and keeps the inject contract', async () => {
@@ -7,7 +8,11 @@ test('Host apply registers the sessionBilling projection and keeps the inject co
   const registered = [];
   await apply({
     sessionProjections: {
-      async register(projection) { registered.push(projection); return () => {}; },
+      // Host apply awaits registration, so the mock returns a promise without an async keyword.
+      register(projection) {
+        registered.push(projection);
+        return Promise.resolve(() => {});
+      },
     },
   });
   assert.deepEqual(registered, [billingProjection]);

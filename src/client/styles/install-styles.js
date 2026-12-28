@@ -1,10 +1,13 @@
 import { COST_STYLES } from './cost.js';
 
-/** Mount the billing stylesheet once and remove it on plugin unload. */
+/**
+ * Mount the billing stylesheet once and remove it on plugin unload.
+ * @returns {() => void} Cleanup callback that removes the stylesheet.
+ */
 export function installStyles() {
   const style = document.createElement('style');
-  style.setAttribute('data-dsh-plugin', 'session-billing');
+  style.dataset.dshPlugin = 'session-billing';
   style.textContent = COST_STYLES;
-  document.head.appendChild(style);
+  document.head.append(style);
   return () => style.remove();
 }

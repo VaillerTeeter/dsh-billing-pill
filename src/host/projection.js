@@ -1,4 +1,5 @@
 import { PROJECTION_KEY } from '../shared/billing.js';
+
 import { foldEvent } from './projection/fold.js';
 import { stateSchema, viewSchema } from './projection/schemas.js';
 import { createInitialState } from './projection/state.js';

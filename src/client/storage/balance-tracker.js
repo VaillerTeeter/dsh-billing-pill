@@ -8,37 +8,69 @@ import { reviveDecimal, serializeDecimal } from './decimal-json.js';
 export const BALANCE_TRACKER_KEY = 'dsh-billing-pill:balance-tracker:v1';
 export const LEGACY_BALANCE_TRACKER_KEY = 'dsh-session-billing:balance-tracker:v1';
 
-export function readBalanceTracker() {
+function originStorage() {
+  // eslint-disable-next-line n/no-unsupported-features/node-builtins -- localStorage is a browser-only API, not a Node built-in
+  return window.localStorage;
+}
+
+function reviveTrackerEntry(entry) {
+  if (entry === null || typeof entry !== 'object') {
+    return null;
+  }
+  const spent = reviveDecimal(entry.spent);
+  const last = reviveDecimal(entry.last);
+  if (spent === null || last === null) {
+    return null;
+  }
+  return { spent, last };
+}
+
+function reviveTracker(parsed) {
   const tracker = new Map();
-  try {
-    const raw =
-      window.localStorage.getItem(BALANCE_TRACKER_KEY) ??
-      window.localStorage.getItem(LEGACY_BALANCE_TRACKER_KEY);
-    if (raw === null) return tracker;
-    const parsed = JSON.parse(raw);
-    if (parsed === null || typeof parsed !== 'object' || parsed.version !== 1) return tracker;
-    if (parsed.currencies === null || typeof parsed.currencies !== 'object') return tracker;
-    for (const [currency, entry] of Object.entries(parsed.currencies)) {
-      if (entry === null || typeof entry !== 'object') continue;
-      const spent = reviveDecimal(entry.spent);
-      const last = reviveDecimal(entry.last);
-      if (spent !== null && last !== null) tracker.set(currency, { spent, last });
+  if (parsed === null || typeof parsed !== 'object' || parsed.version !== 1) {
+    return tracker;
+  }
+  if (parsed.currencies === null || typeof parsed.currencies !== 'object') {
+    return tracker;
+  }
+  for (const [currency, entry] of Object.entries(parsed.currencies)) {
+    const revived = reviveTrackerEntry(entry);
+    if (revived !== null) {
+      tracker.set(currency, revived);
     }
-  } catch (_error) {
-    // Storage can be disabled or corrupted; tracking still works in memory.
   }
   return tracker;
 }
 
+export function readBalanceTracker() {
+  try {
+    const storage = originStorage();
+    const raw = storage.getItem(BALANCE_TRACKER_KEY) ?? storage.getItem(LEGACY_BALANCE_TRACKER_KEY);
+    if (raw === null) {
+      return new Map();
+    }
+    return reviveTracker(JSON.parse(raw));
+  } catch {
+    // Storage can be disabled or corrupted; tracking still works in memory.
+  }
+  return new Map();
+}
+
 export function writeBalanceTracker(tracker) {
   try {
-    const currencies = {};
-    for (const [currency, entry] of tracker) {
-      currencies[currency] = { spent: serializeDecimal(entry.spent), last: serializeDecimal(entry.last) };
-    }
-    window.localStorage.setItem(BALANCE_TRACKER_KEY, JSON.stringify({ version: 1, currencies }));
-    window.localStorage.removeItem(LEGACY_BALANCE_TRACKER_KEY);
-  } catch (_error) {
+    const currencies = Object.fromEntries(
+      [...tracker].map(([currency, entry]) => [
+        currency,
+        {
+          spent: serializeDecimal(entry.spent),
+          last: serializeDecimal(entry.last),
+        },
+      ]),
+    );
+    const storage = originStorage();
+    storage.setItem(BALANCE_TRACKER_KEY, JSON.stringify({ version: 1, currencies }));
+    storage.removeItem(LEGACY_BALANCE_TRACKER_KEY);
+  } catch {
     // Keep the in-memory total if persistence is unavailable.
   }
 }

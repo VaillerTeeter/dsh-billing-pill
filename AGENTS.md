@@ -10,7 +10,7 @@ it also shows account balance and a tracked total-spend view in the title bar.
 
 The cost is an estimate based on DeepSeek's official CNY list prices and is
 not an official bill or actual account deduction. The plugin requires DSH
-`^0.3.0-rc.4`.
+`^0.3.0-rc.4`; building, linting, and testing require Node.js `>=22`.
 
 ## Nature
 
@@ -61,8 +61,9 @@ It is not a multi-language example collection.
 - **Respect the documented limits.** Seeded fork Sessions currently over-count
   inherited usage; do not present results as reconciled official history. The
   Windows title-bar UI depends on the DSH Windows host.
-- **`esbuild` is a development dependency only.** An installed tgz already
-  contains `lib/client.js`.
+- **Build and lint tools are development dependencies only.** An installed tgz
+  already contains `lib/client.js`; `esbuild`, ESLint, Prettier, Knip, and the
+  other checks are installed only for development and CI.
 - **CI is strict.** The lint workflow runs 17 checks plus `all-checks`; see
   [CI checks](./.github/docs/ci/ci-checks.md). Fix code or docs instead of
   weakening `.lintrc`. `cspell.words` is intentionally empty; only add terms
@@ -81,12 +82,14 @@ dsh-billing-pill/
 ├─ CONTRIBUTING.md  # Contribution guide covering local development, branch/commit flow, and PR requirements.
 ├─ cordis.patch.yml  # DSH bundle load declaration for this plugin.
 ├─ LICENSE  # GNU General Public License v3 legal text.
-├─ package-lock.json  # npm lockfile for the esbuild development toolchain.
-├─ package.json  # npm/DSH manifest: exports, build/test scripts, esbuild devDependency, bundle and client metadata.
+├─ package-lock.json  # npm lockfile for the development, build, and lint toolchain.
+├─ package.json  # npm/DSH manifest: exports, build/test scripts, lint tooling devDependencies, bundle and client metadata.
 ├─ README.md  # Primary Chinese documentation; it is the functional source of truth.
+├─ requirements-dev.txt  # Pinned Python tooling used by the lint workflow (yamllint).
+├─ requirements.txt  # Pinned Python tooling used by the lint workflow (semgrep).
 ├─ SECURITY.md  # Security policy and vulnerability reporting guidance.
 ├─ .github/
-│  ├─ dependabot.yml  # Dependabot update config for npm and GitHub Actions.
+│  ├─ dependabot.yml  # Dependabot update config for npm, pip, and GitHub Actions.
 │  ├─ PULL_REQUEST_TEMPLATE.md  # Pull request description template.
 │  ├─ docs/
 │  │  └─ ci/
@@ -164,18 +167,21 @@ dsh-billing-pill/
 │  │  │  ├─ install-styles.js  # Mounts and removes the plugin stylesheet.
 │  │  │  └─ titlebar.js  # Inline title-bar balance styles and total-spend button CSS.
 │  │  └─ ui/
-│  │     ├─ CoinIcon.js  # Shared coin icon for cost and total-spend UI.
+│  │     ├─ coinIcon.js  # Shared coin icon for cost and total-spend UI.
 │  │     ├─ cost/
-│  │     │  ├─ BucketRow.js  # Renders one token-bucket row: tokens × unit price = amount.
-│  │     │  ├─ CostDialog.js  # Portal dialog showing the full cost breakdown.
-│  │     │  ├─ RouteBlock.js  # Renders a route peak/off-peak breakdown and unpriced warnings.
-│  │     │  ├─ SessionCostPill.js  # Composer cost pill that reads main/subagent projections and sums costs.
-│  │     │  └─ use-bill-dialog.js  # Cost dialog open/close, outside click/Escape handling, and focus management.
+│  │     │  ├─ billingSummary.js  # Pure helpers for usage fingerprints, child views, cost aggregation, and pill labels.
+│  │     │  ├─ bucketRow.js  # Renders one token-bucket row: tokens × unit price = amount.
+│  │     │  ├─ costDialog.js  # Portal dialog showing the full cost breakdown.
+│  │     │  ├─ routeBlock.js  # Renders a route peak/off-peak breakdown and unpriced warnings.
+│  │     │  ├─ sessionCostPill.js  # Composer cost pill that reads main/subagent projections and sums costs.
+│  │     │  ├─ use-bill-dialog.js  # Cost dialog open/close, outside click/Escape handling, and focus management.
+│  │     │  └─ use-billing-sync.js  # Effects that refresh missing projections and request balance refreshes after usage changes.
 │  │     ├─ ledger/
-│  │     │  └─ LedgerDialog.js  # Total-spend editor dialog for DeepSeek calibration and other manual entries.
+│  │     │  ├─ ledgerDialog.js  # Total-spend editor dialog for DeepSeek calibration and other manual entries.
+│  │     │  └─ ledgerForm.js  # Ledger draft initialization, validation, and save result helpers.
 │  │     └─ titlebar/
 │  │        ├─ titlebar-slot.js  # Finds the mount point after the Windows title-bar menubar inside its shadow root.
-│  │        └─ TitlebarBalance.js  # Title-bar balance/total-spend text and button, portal, polling, and accessibility status.
+│  │        └─ titlebarBalance.js  # Title-bar balance/total-spend text and button, portal, polling, and accessibility status.
 │  ├─ host/
 │  │  ├─ calendar.js  # 2026/2027 statutory holidays and Beijing-time peak/off-peak period rules.
 │  │  ├─ plugin.js  # Host plugin: injects sessionProjections and registers the billing projection.

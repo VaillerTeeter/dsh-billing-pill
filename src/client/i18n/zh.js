@@ -15,10 +15,14 @@ export const ZH = {
   unpricedRoute: '不在官方 DeepSeek 价目表中，未计价',
   notesTitle: '说明',
   noteScope: '只统计主会话及其子代理的对话模型 token 用量；图片 token 已包含在输入 token 中。',
-  notePeriod: '高峰：周一至周五 09:00–12:00、14:00–18:00（法定节假日除外）；周末、法定节假日全天空闲，空闲价为高峰的一半（北京时间）。',
-  noteExcluded: '不含自动标题生成、服务端联网搜索的辅助模型 token，也不含 Search / Fetch API、文件解析 / OCR、语音等独立计费项。',
-  noteActual: '按 DeepSeek 官方人民币价估算，按每次尝试的开始时间判定峰谷；实际扣费以官方账单为准。',
-  noteRounding: '各分项金额分别四舍五入到 4 位小数，直接相加可能与合计相差末位；合计以未舍入值为准。',
+  notePeriod:
+    '高峰：周一至周五 09:00–12:00、14:00–18:00（法定节假日除外）；周末、法定节假日全天空闲，空闲价为高峰的一半（北京时间）。',
+  noteExcluded:
+    '不含自动标题生成、服务端联网搜索的辅助模型 token，也不含 Search / Fetch API、文件解析 / OCR、语音等独立计费项。',
+  noteActual:
+    '按 DeepSeek 官方人民币价估算，按每次尝试的开始时间判定峰谷；实际扣费以官方账单为准。',
+  noteRounding:
+    '各分项金额分别四舍五入到 4 位小数，直接相加可能与合计相差末位；合计以未舍入值为准。',
   calendarNote: '节假日表覆盖至 {year} 年 · 时区为北京时间',
   ariaButton: '当前会话估算费用 {amount}，点击查看明细',
   ariaButtonPending: '当前会话估算费用 {amount}，还有子代理费用加载中，点击查看明细',

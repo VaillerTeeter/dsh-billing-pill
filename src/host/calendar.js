@@ -6,6 +6,9 @@
  * Sources: State Council notices for 2026 (国办发明电〔2025〕7号) and 2027
  * (国办发明电〔2026〕10号); dates below follow the published holiday periods.
  * 2027 Spring Festival starts Friday 2027-02-05 per the notice's correction.
+ * @param {string} start - First calendar date of the range in `YYYY-MM-DD` form.
+ * @param {string} end - Last calendar date of the range in `YYYY-MM-DD` form, inclusive.
+ * @returns {string[]} Every ISO calendar date from `start` through `end`.
  */
 function dateRange(start, end) {
   const dates = [];
@@ -46,20 +49,25 @@ export const CN_HOLIDAYS = new Set(HOLIDAY_RANGES.flatMap(([start, end]) => date
  * excluding Chinese statutory holidays, 09:00–12:00 and 14:00–18:00 are peak;
  * every other time is off-peak, including weekends and Chinese statutory
  * holidays in full. Off-peak is half the peak price.
- *
  * @param {number} timeMs epoch milliseconds of the request/attempt start.
  * @returns {'peak' | 'off'} billing period.
  */
 export function billingPeriodAt(timeMs) {
-  if (!Number.isFinite(timeMs)) return 'off';
+  if (!Number.isFinite(timeMs)) {
+    return 'off';
+  }
   // Asia/Shanghai is UTC+8 with no DST.
   const shanghai = new Date(timeMs + 8 * 60 * 60 * 1000);
   const day = shanghai.getUTCDay();
-  if (day === 0 || day === 6) return 'off';
+  if (day === 0 || day === 6) {
+    return 'off';
+  }
   const date = shanghai.toISOString().slice(0, 10);
-  if (CN_HOLIDAYS.has(date)) return 'off';
+  if (CN_HOLIDAYS.has(date)) {
+    return 'off';
+  }
   const minutes = shanghai.getUTCHours() * 60 + shanghai.getUTCMinutes();
-  const peak = (minutes >= 9 * 60 && minutes < 12 * 60)
-    || (minutes >= 14 * 60 && minutes < 18 * 60);
+  const peak =
+    (minutes >= 9 * 60 && minutes < 12 * 60) || (minutes >= 14 * 60 && minutes < 18 * 60);
   return peak ? 'peak' : 'off';
 }

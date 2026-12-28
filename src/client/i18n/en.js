@@ -14,15 +14,22 @@ export const EN = {
   unpriced: '{tokens} tok unpriced, not included in cost',
   unpricedRoute: 'Not in the official DeepSeek price table; not priced',
   notesTitle: 'Notes',
-  noteScope: 'Conversation-model tokens of the main Session and its subagents only; image tokens are already included in input tokens.',
-  notePeriod: 'Peak: Monday–Friday 09:00–12:00 and 14:00–18:00 Beijing time, excluding statutory holidays. Weekends and statutory holidays are off-peak all day; off-peak is half the peak price.',
-  noteExcluded: 'Excludes auxiliary model tokens for automatic titles and server-side web search, and separate charges for Search / Fetch API, file parsing / OCR, and speech.',
-  noteActual: 'Estimated with DeepSeek official CNY list prices by each attempt start time; the official bill is authoritative.',
-  noteRounding: 'Each line is rounded to 4 decimal places, so lines may not add up to the total in the last digit; the total uses unrounded values.',
+  noteScope:
+    'Conversation-model tokens of the main Session and its subagents only; image tokens are already included in input tokens.',
+  notePeriod:
+    'Peak: Monday–Friday 09:00–12:00 and 14:00–18:00 Beijing time, excluding statutory holidays. Weekends and statutory holidays are off-peak all day; off-peak is half the peak price.',
+  noteExcluded:
+    'Excludes auxiliary model tokens for automatic titles and server-side web search, and separate charges for Search / Fetch API, file parsing / OCR, and speech.',
+  noteActual:
+    'Estimated with DeepSeek official CNY list prices by each attempt start time; the official bill is authoritative.',
+  noteRounding:
+    'Each line is rounded to 4 decimal places, so lines may not add up to the total in the last digit; the total uses unrounded values.',
   calendarNote: 'Holiday calendar through {year} · Beijing time',
   ariaButton: 'Estimated cost of this Session {amount}; open details',
-  ariaButtonPending: 'Estimated cost of this Session {amount}; some subagent costs are still loading; open details',
-  ariaButtonPartial: 'Estimated cost of this Session {amount}; some usage is unpriced; open details',
+  ariaButtonPending:
+    'Estimated cost of this Session {amount}; some subagent costs are still loading; open details',
+  ariaButtonPartial:
+    'Estimated cost of this Session {amount}; some usage is unpriced; open details',
   ariaButtonUnpriced: 'This Session has unpriced usage; cost cannot be estimated; open details',
   unpricedNotice: '{tokens} more tok are unpriced and not included in the total above.',
   pillUnpriced: 'Unpriced',
@@ -41,7 +48,8 @@ export const EN = {
   ledgerTitle: 'Total spent breakdown',
   ledgerTotal: 'Total',
   ledgerDeepseek: 'DeepSeek spent',
-  ledgerDeepseekHint: 'Enter the latest official “total consumed”. After saving, further balance decreases keep accumulating automatically.',
+  ledgerDeepseekHint:
+    'Enter the latest official “total consumed”. After saving, further balance decreases keep accumulating automatically.',
   ledgerOthers: 'Other entries',
   ledgerEmptyOthers: 'No other entries yet.',
   ledgerAdd: 'Add another entry',
@@ -53,7 +61,8 @@ export const EN = {
   ledgerSaving: 'Saving…',
   ledgerErrorName: 'Give every entry a name (up to 60 characters).',
   ledgerErrorAmount: 'Enter a non-negative amount with at most 8 decimal places.',
-  ledgerErrorBalance: 'Could not refresh the balance; DeepSeek spend was not recalibrated. Please try again.',
+  ledgerErrorBalance:
+    'Could not refresh the balance; DeepSeek spend was not recalibrated. Please try again.',
   ledgerErrorSave: 'Save failed. Please try again.',
   ledgerAriaOpen: 'Total spent {amount}; open to view or edit the breakdown',
   ledgerNameField: 'Name',
