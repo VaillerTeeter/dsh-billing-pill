@@ -73,6 +73,7 @@ It is not a multi-language example collection.
 
 The tree lists every repository file (excluding `.git/`, `node_modules/`, and local temporary caches) with a brief purpose for each file.
 
+<!-- editorconfig-checker-disable -->
 ```text
 dsh-billing-pill/
 ├─ .editorconfig  # EditorConfig rules: UTF-8, LF, 2-space indent; Markdown keeps trailing spaces and GPL LICENSE indentation is unchecked.
@@ -202,6 +203,7 @@ dsh-billing-pill/
    ├─ host-plugin.test.mjs  # Checks apply registers the sessionBilling projection and preserves the inject contract.
    └─ manifest.test.mjs  # Checks package exports resolve to shipped files and manifest consistency.
 ```
+<!-- editorconfig-checker-enable -->
 
 ## Development Commands
 
