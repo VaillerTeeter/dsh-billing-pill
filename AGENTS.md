@@ -66,8 +66,8 @@ It is not a multi-language example collection.
   other checks are installed only for development and CI.
 - **CI is strict.** The lint workflow runs 17 checks plus `all-checks`; see
   [CI checks](./.github/docs/ci/ci-checks.md). Fix code or docs instead of
-  weakening `.lintrc`. `cspell.words` is intentionally empty; only add terms
-  confirmed by actual CI failures.
+  weakening `.lintrc`. The top-level `cspell.words` list holds project,
+  tooling, and editor identifiers; add terms only for real spelling failures.
 
 ## Directory Structure
 
@@ -121,7 +121,7 @@ dsh-billing-pill/
 │  ├─ general/
 │  │  ├─ .ls-lint.yml  # ls-lint file and directory naming rules.
 │  │  ├─ .yamllint.yml  # yamllint rules used by both YAML CI jobs.
-│  │  └─ cspell.json  # CSpell configuration; words is intentionally empty and terms are added from actual CI failures.
+│  │  └─ cspell.json  # CSpell configuration: project/tooling word list, Markdown overrides, and gitignore-based ignores.
 │  ├─ git/
 │  │  └─ .commitlintrc.cjs  # Commitlint Conventional Commits rules, including strict 100-character line limits.
 │  └─ security/

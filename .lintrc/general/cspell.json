@@ -3,7 +3,53 @@
   "version": "0.2",
   "language": "en",
 
-  "words": [],
+  "words": [
+    "adoc",
+    "adpyke",
+    "Anson",
+    "ceintl",
+    "clineignore",
+    "codesnap",
+    "commitlintrc",
+    "cordis",
+    "davidanson",
+    "dbaeumer",
+    "debugpy",
+    "deepseek",
+    "eamodio",
+    "errorlens",
+    "esbenp",
+    "foxundermoon",
+    "gutterpreview",
+    "hykin",
+    "ibiqlik",
+    "icontheme",
+    "ignorefile",
+    "invis",
+    "jsonlint",
+    "kisstkondoros",
+    "kohler",
+    "lintrc",
+    "mikestead",
+    "naumovs",
+    "nomo",
+    "oderwat",
+    "openrouter",
+    "prantlf",
+    "recalibrated",
+    "replayable",
+    "shardulm",
+    "tamasfe",
+    "timonwong",
+    "tomoki",
+    "trivyignores",
+    "usernamehw",
+    "Vailler",
+    "voyek",
+    "wayou",
+    "xsltproc",
+    "yzhang"
+  ],
 
   "flagWords": [
     "hte",
@@ -45,20 +91,8 @@
   ],
 
   "ignorePaths": [
-    "node_modules",
     ".git/**",
-    "dist",
-    "build",
-    "coverage",
-    "lib",
-    "*.min.js",
-    "*.min.css",
-    "yarn.lock",
-    "package-lock.json",
-    "pnpm-lock.yaml",
-    "*.lock",
-    "CHANGELOG.md",
-    "LICENSE"
+    "node_modules"
   ],
 
   "overrides": [
@@ -69,7 +103,13 @@
     {
       "filename": "**/*.{md,mdx}",
       "words": [],
-      "flagWords": []
+      "flagWords": [],
+      "ignoreWords": [
+        "hte",
+        "teh",
+        "recieve",
+        "occured"
+      ]
     },
     {
       "filename": "**/README.md",
@@ -78,6 +118,7 @@
   ],
 
   "enableGlobDot": true,
+  "globRoot": "${cwd}",
   "useGitignore": true,
   "reportUnknownWords": true,
   "maxNumberOfProblems": 50,

@@ -226,11 +226,11 @@ npx --no-install cspell lint --config .lintrc/general/cspell.json --no-progress 
 
 配置：[cspell.json](../../../.lintrc/general/cspell.json)
 
-- **`words` 当前为空数组 `[]`**，不预置任何项目专有词；后续按 CI 实际报错补充
+- **顶层 `words` 当前包含 45 个词条**，收录项目、工具与 VS Code 扩展标识符；`**/*.{md,mdx}` 的 override 将 `words` 与 `flagWords` 设为 `[]`，并通过 `ignoreWords` 忽略文档中的示例拼写错误
 - 保留 `flagWords` 常见拼写错误列表（`hte`、`teh`、`recieve`、`occured` 等）
 - `reportUnknownWords: true`、`minWordLength: 4`、`maxNumberOfProblems: 50`
 - 词典：`en_US`、`companies`、`softwareTerms`、`misc`、`filetypes`、`fonts`、`html`、`css`、`typescript`、`node`、`npm`、`bash`、`git`、`markdown`
-- 额外忽略：`node_modules`、`.git/**`、`dist`、`build`、`coverage`、`lib`、`*.min.js`、`*.min.css`、`yarn.lock`、`package-lock.json`、`pnpm-lock.yaml`、`*.lock`、`CHANGELOG.md`、`LICENSE`
+- 忽略配置：`ignorePaths` 只有 `.git/**` 与 `node_modules`，同时启用 `useGitignore: true` 并配合命令行的 `--gitignore`；命令再通过 `--exclude ".lintrc/**"` 排除 lint 配置目录。`lib` 等生成文件也参与拼写检查，不做整体豁免
 
 ## ls-lint 文件命名检查说明
 
