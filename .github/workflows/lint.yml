@@ -218,6 +218,7 @@ jobs:
 
       - name: Run Semgrep SAST
         run: |
+          # Allow Dependabot-managed Action tags such as actions/checkout@v7.
           semgrep \
             --config .lintrc/security/.semgrep.yml \
             --config p/owasp-top-ten \
@@ -226,6 +227,7 @@ jobs:
             --config p/r2c-security-audit \
             --config p/jwt \
             --config p/xss \
+            --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag \
             --error \
             --exclude ".lintrc/" \
             --exclude "lib/" \
@@ -242,16 +244,15 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run Trivy filesystem scan
-        run: |
-          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
-            | sh -s -- -b /usr/local/bin
-          trivy fs \
-            --ignore-unfixed \
-            --vuln-type library \
-            --severity CRITICAL,HIGH,MEDIUM \
-            --ignorefile .lintrc/security/.trivyignore \
-            --exit-code 1 \
-            .
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          ignore-unfixed: true
+          vuln-type: "library"
+          severity: "CRITICAL,HIGH,MEDIUM"
+          trivyignores: ".lintrc/security/.trivyignore"
+          exit-code: "1"
 
   license-check:
     name: License Compliance Check

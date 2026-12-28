@@ -19,7 +19,9 @@ function emptySpentLedger() {
 
 export function makeLedgerId() {
   ledgerIdCounter += 1;
-  return `ledger-${Date.now().toString(36)}-${ledgerIdCounter}-${Math.random().toString(36).slice(2, 7)}`;
+  // eslint-disable-next-line n/no-unsupported-features/node-builtins -- Web Crypto is a browser API here, not a Node client built-in
+  const random = globalThis.crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+  return `ledger-${Date.now().toString(36)}-${ledgerIdCounter}-${random}`;
 }
 
 function reviveLedgerOffsets(offsets) {
