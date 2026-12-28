@@ -56,7 +56,7 @@ It is not a multi-language example collection.
   the next write. Changing their shape requires an explicit migration.
 - **Never hand-edit `lib/client.js`.** Run `npm run build` after changing
   `src/client/` and include the rebuilt artifact. Only `src/client/index.js`
-  calls `window.__ModuleLoader__.load`; `package.json` must keep exporting
+  calls `globalThis.__ModuleLoader__.load`; `package.json` must keep exporting
   `./client` from the bundle.
 - **Respect the documented limits.** Seeded fork Sessions currently over-count
   inherited usage; do not present results as reconciled official history. The
@@ -146,7 +146,7 @@ dsh-billing-pill/
 │  ├─ index.js  # Host entry: exports inject, apply, pricing/calendar/projection helpers, and legacy public constants.
 │  ├─ client/
 │  │  ├─ constants.js  # Plugin id, namespace, and balance polling/debounce timings.
-│  │  ├─ index.js  # Loader adapter; the only module that calls window.__ModuleLoader__.load.
+│  │  ├─ index.js  # Loader adapter; the only module that calls globalThis.__ModuleLoader__.load.
 │  │  ├─ plugin.js  # Browser apply: i18n, styles, balance runtime, account-ui refresh, and two slots.
 │  │  ├─ runtime.js  # DSH-injected React/ReactDOM bindings, hooks, createElement, and createPortal.
 │  │  ├─ i18n/

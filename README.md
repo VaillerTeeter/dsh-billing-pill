@@ -4,7 +4,7 @@
 
 > 这是按 DeepSeek 官方人民币刊例价计算的**估算值**，不是官方账单，也不是账户实际扣款。
 
-同时在 **Windows 标题栏的“应用 / 编辑”菜单右侧**（紧挨“编辑”按钮右边）显示 **`余额 ¥xx.xx`** 和可点击的 **`总花费 ¥x.xx`**。剩余余额 = 充值余额 + 赠金余额（按币种分别合计）；总花费 = **DeepSeek 已花费 + 其他手动条目（人民币）**。
+同时在 **Windows 标题栏的“应用 / 编辑”菜单右侧**（紧挨“编辑”按钮右边）显示 **`余额 ¥xx.xx`** 和可点击的 **`总花费 ¥x.xx`**（有多种币种钱包时按币种分别显示）。剩余余额 = 充值余额 + 赠金余额（按币种分别合计）；总花费 = **DeepSeek 已花费（按币种自动累计）+ 其他手动条目（仅人民币，计入人民币总花费）**。
 
 ## 安装与更新
 
@@ -25,7 +25,7 @@
 - DeepSeek 已花费的自动累计：每次刷新按币种比较原始钱包合计与上一次读数——**本次余额 < 上次余额**时把差值加到自动累计；**余额上升**（充值、新增赠金）时不增加累计，只把比较基线更新到新余额。首次成功读取只建立基线，自动累计从 `¥0.00` 开始，不回填安装前的消费。累加用服务端返回的原始小数字符串（`BigInt`），不用显示用的两位小数，避免逐次四舍五入误差。自动累计和上次余额保存在浏览器 `localStorage` 的 `dsh-billing-pill:balance-tracker:v1` 键中，页面/插件重载后继续；旧版 `dsh-session-billing:balance-tracker:v1` 键会在首次读取时自动沿用，并在下次写入时迁移。
 - 手动查看/编辑总花费：点击标题栏的 **总花费**（或键盘聚焦后按 Enter/空格）弹出“总花费明细”面板。面板中含：**DeepSeek 已花费**输入框（人民币）、“其他条目”列表（每条仅 **名称 + 金额**，人民币；可添加、改名、改金额、删除），以及“保存/取消”。保存时校验名称非空且最多 60 字、金额为非负数字且最多 8 位小数；`Escape`、取消或点击面板外关闭（未保存的草稿丢弃）。
 - DeepSeek 官网校准：在面板里把“DeepSeek 已花费”改成官网最新的“累计消费”再保存。保存前插件先刷新一次当前余额，然后把差值记为校准偏移，使当时的 DeepSeek 项**正好等于你输入的金额**；之后余额每下降仍自动累加到 DeepSeek 项（自动累计 + 校准偏移），不会把你已填进官网累计的金额重复计算。未修改 DeepSeek 输入框时，该字段会跟随自动累计实时更新；只编辑其他条目不会重置校准。
-- 总花费公式：`总花费 = DeepSeek 已花费（自动累计 + 校准偏移） + Σ 其他条目金额`，全部为人民币；标题栏始终显示两位小数，悬停可看余额构成与更新时间。其他条目与 DeepSeek 校准偏移保存在浏览器 `localStorage` 的 `dsh-billing-pill:spent-ledger:v1` 键中，刷新/重载后延续；旧版 `dsh-session-billing:spent-ledger:v1` 键会在首次读取时自动沿用，并在下次写入时迁移。清除站点数据或换浏览器来源会清空手动条目和校准值（自动累计也会归零）。
+- 总花费公式（人民币）：`总花费 = DeepSeek 已花费（自动累计 + 校准偏移） + Σ 其他条目金额`；手动条目与校准偏移仅以人民币计，DeepSeek 已花费的自动累计按币种分别进行，标题栏按币种分别显示各自的金额（沿用两位小数格式）。悬停可看余额构成与更新时间。其他条目与 DeepSeek 校准偏移保存在浏览器 `localStorage` 的 `dsh-billing-pill:spent-ledger:v1` 键中，刷新/重载后延续；旧版 `dsh-session-billing:spent-ledger:v1` 键会在首次读取时自动沿用，并在下次写入时迁移。清除站点数据或换浏览器来源会清空手动条目和校准值（自动累计也会归零）。
 - 准确性边界：如果余额变化只来自正常扣费，余额降多少、DeepSeek 自动累计就加多少；再叠加你手动校准的 DeepSeek 基数和手动条目，就是显示的总花费。但它**不是官方历史账单**，也有几个盲区：赠金过期、退款/冲正等让余额下降的调整会被当成花费；若一次刷新间隔内既有充值又有消费，净余额可能不降甚至上升，从而少计这一段；余额接口本身可能有延迟/取整；只统计观测窗口，不包含装插件之前的消费；其他客户端/API Key 共用同一账号时也会被计入。手动条目的金额正确性由你填写的内容决定。
 - 标题栏余额/总花费借助 Windows 桌面 preload 自己绘制的标题栏宿主（open shadow root 的 `[data-windows-menu]`）渲染：因为该区域不是 React Slot，所以用 React portal 在 `[role="menubar"]` 之后追加一个同级视觉项（视觉上仍紧挨“编辑”按钮右侧、与菜单按钮同高 28px），其中“总花费”是真正可聚焦、可点击的按钮（`aria-haspopup="dialog"`、`aria-expanded`、悬浮高亮）；余额是普通文本。页面 light DOM 还保留视觉隐藏的 `role="status" aria-live="polite"` 区域播报完整余额与总花费文字。插件卸载或热重载时移除插入项并解绑定时器。非 Windows 桌面环境（普通浏览器、macOS）没有这个标题栏宿主，不显示。
 - 关闭插件（Plugins → 停用 “会话计费”）后，胶囊、投影和明细一起消失，不影响已有会话日志。
@@ -127,7 +127,7 @@
 
 其他限制：
 
-- 实际扣费可能受官方价格调整、限时优惠、舍入、赠送余额等影响；本插件不读取账户钱包，也不对账。
+- 实际扣费可能受官方价格调整、限时优惠、舍入、赠送余额等影响；会话费用估算只按 token 价目表计算，不读取账户钱包，也不与钱包对账（标题栏的余额与总花费另行读取钱包并做本地累计，见上）。
 - 非官方提供方或未识别模型显示为“未定价”，其 Token 计入总量但不计价。
 - 子代理费用从客户端可见的 `sessionBilling` 摘要汇总；摘要尚未同步到客户端的子代理会在明细中提示“仍在同步”，同步完成后自动计入。
 - 带继承历史的 seeded fork 会话：当前实现会把复制来的继承前缀 usage 也计入该会话的 `sessionBilling`，因此其费用（以及把它作为子代理汇总时）会被**高估**。请暂时不要把这类 fork 子会话纳入统计；当前主会话及其子代理均为 `isSeeded: false`，不受影响。
@@ -136,7 +136,7 @@
 
 - Host：`src/index.js` 与 `src/host/plugin.js` —— 导出 `billingProjection` 并注册到 `ctx.sessionProjections`，键为 `sessionBilling`，`stateVersion: 1`，并带客户端可见 `wire.view`。价目、节假日、状态折叠、视图与 schema 分别位于 `src/host/pricing.js`、`src/host/calendar.js`、`src/host/projection/`。
 - Client：`src/client/plugin.js` —— 在 `conversation.composer.dock` 注册 `id: "cost", order: 2` 的条目；通过 `useProjection("sessionBilling")` 读取主会话，通过 `useProjection("subagentCatalog")` + `useSessions` 汇总后代子代理。费用胶囊、明细对话框、标题栏余额和总花费编辑器位于 `src/client/ui/`。
-- 标题栏余额：在同一客户端的 `shell.overlay` 注册一个只负责 portal 的根级条目；使用 `ctx.remote.account.getBalance(ctx.accountUi.clientMetadata(locale))` 读取钱包，`BigInt` 按币种累加充值/赠金余额并沿用平台两位小数（不足 ¥0.01 / $0.01 显示 `<¥0.01`）格式，避免浮点误差。精确小数运算在 `src/client/money/`，本地累计与账本存储在 `src/client/storage/`，余额快照与轮询在 `src/client/state/balanceRuntime.js`。
+- 标题栏余额：在同一客户端的 `shell.overlay` 注册根级条目，负责标题栏视觉项的 portal、无障碍状态区域与总花费明细对话框；使用 `ctx.remote.account.getBalance(ctx.accountUi.clientMetadata(locale))` 读取钱包，`BigInt` 按币种累加充值/赠金余额并沿用平台两位小数（不足 ¥0.01 / $0.01 显示 `<¥0.01`）格式，避免浮点误差。精确小数运算在 `src/client/money/`，本地累计与账本存储在 `src/client/storage/`，余额快照与退避计算在 `src/client/state/balanceRuntime.js`，轮询循环以及页面可见性/焦点监听在 `src/client/ui/titlebar/titlebarBalance.js`。
 - 历史会话补偿：插件安装前就打开过的会话，客户端投影仓里可能只有旧缓存摘要（没有 `sessionBilling` 键），直接切换过去会暂时没有数据。组件发现当前会话或某个子代理缺少 `sessionBilling` 时，会调用 `ctx.sessions.refreshProjections(sessionId)` 请求 `session.projections`，让 Host 从完整会话日志现算精确基线（含峰谷分桶）；子代理的缺失摘要也用同一方式补齐。无需重启 DSH，也不需要重新生成统计缓存。
 
 ### 开发与验证
@@ -150,7 +150,7 @@ npm test        # 先构建，再运行纯折叠/价目/时段测试、客户端
 npm pack        # prepack 会自动构建；files 只打包运行所需文件
 ```
 
-Host 端（`src/index.js`、`src/host/`、`src/shared/`）由 Node 直接加载 ESM。浏览器端 `src/client/` 必须经构建合并为唯一的 `lib/client.js`，其中只有 `src/client/index.js` 调用 `window.__ModuleLoader__.load` 并从 DSH 模块表注入 `react` / `react-dom`。`package.json` 的 `exports["./client"]` 必须指向构建产物，不能改成未打包的源文件。测试和构建脚本不会进入安装包。
+Host 端（`src/index.js`、`src/host/`、`src/shared/`）由 Node 直接加载 ESM。浏览器端 `src/client/` 必须经构建合并为唯一的 `lib/client.js`，其中只有 `src/client/index.js` 调用 `globalThis.__ModuleLoader__.load` 并从 DSH 模块表注入 `react` / `react-dom`。`package.json` 的 `exports["./client"]` 必须指向构建产物，不能改成未打包的源文件。测试和构建脚本不会进入安装包。
 
 ## CI 检查说明
 

@@ -37,7 +37,7 @@
 
 ## Markdown Lint
 
-使用 `DavidAnson/markdownlint-cli2-action@v24` 检查全部 `**/*.md`，先复制 `.lintrc/docs/markdown/.markdownlint.json` 为工作目录的 `.markdownlint.json`。
+使用 `DavidAnson/markdownlint-cli2-action@v25` 检查全部 `**/*.md`，先复制 `.lintrc/docs/markdown/.markdownlint.json` 为工作目录的 `.markdownlint.json`。
 
 | 规则 | 配置 | 说明 |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ ESLint、Prettier 均为严格校验；当前源码即使存在风格或复杂�
 
 ## Knip 死代码检测说明
 
-使用 `devDependencies` 中固定版本的 `knip@6.59.0` 检查未使用文件、依赖、导出、未解析导入、重复导出等；配置中全部规则均为 `error`，且 `includeEntryExports: true`。`src/index.js` 的公共入口导出通过 JSDoc `@public` 显式标记，Knip 据此保留公开 API，不使用文件级忽略规则。Knip 由 Dependabot 提示升级，不兼容的大版本会先经过 CI 验证。
+使用 `devDependencies` 中固定版本的 `knip@6.59.0` 检查未使用文件、依赖、导出、未解析导入、重复导出等；`knip.json` 的 `rules` 中显式列出的规则均为 `error`（未列出的 issue 类型沿用 Knip 默认级别，其中 `cycles` 默认为 `warn`），且 `includeEntryExports: true`。`src/index.js` 中仅 `billingApi` 与 `pricingApi` 两组公共 API 映射导出通过 JSDoc `@public` 显式标记为公开 API，Knip 据此保留这些导出，不使用文件级忽略规则。Knip 由 Dependabot 提示升级，不兼容的大版本会先经过 CI 验证。
 
 配置：[knip.json](../../../.lintrc/frontend/knip.json)
 
@@ -186,8 +186,8 @@ ESLint、Prettier 均为严格校验；当前源码即使存在风格或复杂�
 | 入口 | `src/index.js`、`src/client/index.js`、`scripts/build-client.mjs`、`test/**/*.mjs` |
 | 分析范围 | `src/**/*.js`、`scripts/**/*.mjs`、`test/**/*.mjs` |
 | 忽略路径 | `.github/**`、`.lintrc/**`、`.vscode/**`、`node_modules/**`、`lib/**`、`dist/**`、`build/**`、`coverage/**`、`test/.tmp-*/**`、`*.config.{js,ts,mjs,cjs}`、`eslint.config.*`、`prettier.config.*` |
-| 公共导出 | `src/index.js` 的公共入口导出通过 JSDoc `@public` 标记为公开 API |
-| 外部注入依赖 | `esbuild`（通过 CLI 路径调用）、`react` 与 `react-dom`（由 DSH 客户端模块表注入） |
+| 公共导出 | `src/index.js` 中 `billingApi` 与 `pricingApi` 两组公共 API 映射导出通过 JSDoc `@public` 标记为公开 API |
+| 外部注入依赖 | `esbuild`（通过 CLI 路径调用）、各类 lint/检查工具（仅通过命令或配置调用，不经源码 import）、`react` 与 `react-dom`（由 DSH 客户端模块表注入） |
 
 ## Vale 文档质量检查说明
 
@@ -219,7 +219,7 @@ ESLint、Prettier 均为严格校验；当前源码即使存在风格或复杂�
 
 ## CSpell 拼写检查说明
 
-使用 `npm ci` 安装的本地 `cspell`（`package.json` 声明 `^8.17.1`，由 `package-lock.json` 锁定）检查全仓库文本：
+使用 `npm ci` 安装的本地 `cspell`（`package.json` 声明 `^10.7.0`，由 `package-lock.json` 锁定为 `10.7.0`）检查全仓库文本：
 
 ```bash
 npx --no-install cspell lint --config .lintrc/general/cspell.json --no-progress --no-summary --gitignore --exclude ".lintrc/**" "**"
