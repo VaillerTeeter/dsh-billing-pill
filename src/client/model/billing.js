@@ -154,11 +154,7 @@ export function billingViewOf(sessionsState, sessionId) {
   return isBillingView(summary) ? summary : undefined;
 }
 
-export function emptyBucket() {
-  return { tokens: 0, units: 0 };
-}
-
-export function emptyPeriod() {
+function emptyPeriod() {
   return {
     tokens: { uncachedInput: 0, cacheRead: 0, cacheWrite: 0, output: 0 },
     units: { uncachedInput: 0, cacheRead: 0, cacheWrite: 0, output: 0 },

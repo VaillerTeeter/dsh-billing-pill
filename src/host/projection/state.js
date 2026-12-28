@@ -41,14 +41,6 @@ export function zeroBuckets() {
 }
 
 /**
- * Create fresh zeroed buckets for both billing periods.
- * @returns {{ peak: TokenBuckets, off: TokenBuckets }} Independent peak and off-peak zero buckets.
- */
-export function emptyPeriods() {
-  return { peak: zeroBuckets(), off: zeroBuckets() };
-}
-
-/**
  * Fresh plain-JSON projection state for an empty log.
  * @returns {ProjectionState} Empty state with no route, period, last attempt, or routes.
  */
@@ -111,7 +103,7 @@ export function bucketsEqual(left, right) {
  * @param {number} [sign] - Use `1` to add `right` and `-1` to subtract it; defaults to 1.
  * @returns {TokenBuckets} New bucket holding `left + sign * right` for each counter.
  */
-export function addBuckets(left, right, sign = 1) {
+function addBuckets(left, right, sign = 1) {
   return {
     uncachedInput: left.uncachedInput + sign * right.uncachedInput,
     cacheRead: left.cacheRead + sign * right.cacheRead,
