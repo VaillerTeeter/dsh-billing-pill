@@ -3,7 +3,7 @@
  * async apply lets Cordis own the registration's disposal on unload/reload.
  * @param {any} ctx plugin context.
  */
-import { billingProjection } from './projection.js';
+import { billingProjection } from './projection/index.js';
 
 export const inject = ['sessionProjections'];
 

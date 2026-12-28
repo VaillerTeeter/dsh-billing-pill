@@ -197,3 +197,5 @@ export function viewState(state) {
   viewCache.set(state.routes, view);
   return view;
 }
+
+export const viewApi = Object.fromEntries([['viewState', viewState]]);

@@ -17,11 +17,11 @@ export function useProjectionRefresh({
       return;
     }
     if (!isBillingView(mainView)) {
-      void sessionsService.refreshProjections(sessionId).catch(() => {});
+      sessionsService.refreshProjections(sessionId).catch(() => null);
     }
     for (const childId of childIds) {
       if (billingViewOf(sessionsState, childId) === undefined) {
-        void sessionsService.refreshProjections(childId).catch(() => {});
+        sessionsService.refreshProjections(childId).catch(() => null);
       }
     }
   }, [sessionId, mainView, childIds, sessionsState, sessionsService]);

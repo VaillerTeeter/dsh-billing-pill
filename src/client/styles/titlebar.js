@@ -7,22 +7,22 @@
 // and exposes a status text in the light DOM for assistive technology.
 // ---------------------------------------------------------------------
 
-export const TITLEBAR_BALANCE_STYLE = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  boxSizing: 'border-box',
-  height: '28px',
-  padding: '0 10px',
-  gap: '12px',
-  color: 'var(--dsw-alias-label-secondary)',
-  font: 'inherit',
-  fontSize: '14px',
-  fontVariantNumeric: 'tabular-nums',
-  whiteSpace: 'nowrap',
-  userSelect: 'none',
-  cursor: 'default',
-  WebkitAppRegion: 'no-drag',
-};
+export const TITLEBAR_BALANCE_STYLE = Object.fromEntries([
+  ['display', 'inline-flex'],
+  ['alignItems', 'center'],
+  ['boxSizing', 'border-box'],
+  ['height', '28px'],
+  ['padding', '0 10px'],
+  ['gap', '12px'],
+  ['color', 'var(--dsw-alias-label-secondary)'],
+  ['font', 'inherit'],
+  ['fontSize', '14px'],
+  ['fontVariantNumeric', 'tabular-nums'],
+  ['whiteSpace', 'nowrap'],
+  ['userSelect', 'none'],
+  ['cursor', 'default'],
+  ['WebkitAppRegion', 'no-drag'],
+]);
 
 export const TITLEBAR_SPENT_BUTTON_CSS = `
       [data-dsh-spent-button] {

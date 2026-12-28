@@ -234,18 +234,21 @@ test('persisted decimal strings round-trip exactly and malformed entries are rej
 const legacyTrackerJson = (spent, last) =>
   JSON.stringify({
     version: 1,
-    currencies: {
-      CNY: {
-        spent: serializeDecimal(parseDecimal(spent)),
-        last: serializeDecimal(parseDecimal(last)),
-      },
-    },
+    currencies: Object.fromEntries([
+      [
+        'CNY',
+        {
+          spent: serializeDecimal(parseDecimal(spent)),
+          last: serializeDecimal(parseDecimal(last)),
+        },
+      ],
+    ]),
   });
 
 const legacyLedgerJson = () =>
   JSON.stringify({
     version: 1,
-    offsets: { CNY: serializeDecimal(parseDecimal('1.5')) },
+    offsets: Object.fromEntries([['CNY', serializeDecimal(parseDecimal('1.5'))]]),
     items: [
       { id: 'legacy', name: MANUAL_ENTRY_NAME, amount: serializeDecimal(parseDecimal('2.25')) },
     ],
@@ -297,6 +300,6 @@ test('legacy billing storage keys are read once and migrated on the next write',
     assert.equal(decimalToPlainString(reread.offsets.get('CNY')), '1.5');
     assert.equal(reread.items[0].name, MANUAL_ENTRY_NAME);
   } finally {
-    delete globalThis.window;
+    Reflect.deleteProperty(globalThis, 'window');
   }
 });

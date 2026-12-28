@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from '../../runtime.j
 
 // Cleanup handle used while the dialog is closed, so the effect always returns
 // a function and the listener teardown stays symmetric with the open branch.
-const noop = () => {};
+const noop = () => null;
 
 export function useBillDialog() {
   const [open, setOpen] = useState(false);
@@ -17,10 +17,10 @@ export function useBillDialog() {
     }
     const dismissOutside = (event) => {
       const { target } = event;
-      if (rootRef.current && rootRef.current.contains(target)) {
+      if (rootRef.current?.contains(target)) {
         return;
       }
-      if (panelRef.current && panelRef.current.contains(target)) {
+      if (panelRef.current?.contains(target)) {
         return;
       }
       setOpen(false);

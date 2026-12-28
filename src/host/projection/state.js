@@ -162,3 +162,5 @@ export function adjustRoutes(routes, routeKey, period, delta, sign) {
   }
   return [...routes, next];
 }
+
+export const stateProjectionApi = Object.fromEntries([['createInitialState', createInitialState]]);

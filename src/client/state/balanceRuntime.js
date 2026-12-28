@@ -149,7 +149,7 @@ function scheduleRefresh(runtime, ctx, delay = BALANCE_REFRESH_SOON_MS) {
   runtime.soonTimer = setTimeout(
     () => {
       runtime.soonTimer = null;
-      void refreshBalance(runtime, ctx);
+      refreshBalance(runtime, ctx);
     },
     Math.max(0, delay),
   );

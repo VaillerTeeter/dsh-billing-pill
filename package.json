@@ -19,7 +19,8 @@
     "billing",
     "cost",
     "usage",
-    "ledger"
+    "ledger",
+    "session-billing"
   ],
   "type": "module",
   "exports": {

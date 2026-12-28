@@ -49,7 +49,7 @@ const PRO_PRICES = Object.freeze({
 });
 
 /** Official list prices keyed by canonical model id. */
-export const PRICE_TABLE = Object.freeze({
+const PRICE_TABLE = Object.freeze({
   [FLASH_MODEL]: FLASH_PRICES,
   [PRO_MODEL]: PRO_PRICES,
 });
@@ -101,3 +101,8 @@ export function priceForRouteKey(routeKey) {
   }
   return { canonical, ...price };
 }
+
+export const pricingApi = Object.fromEntries([
+  ['PRICE_TABLE', PRICE_TABLE],
+  ['priceForRouteKey', priceForRouteKey],
+]);

@@ -1,5 +1,6 @@
 import { NS } from './constants.js';
-import { EN, ZH } from './i18n/index.js';
+import { EN } from './i18n/en.js';
+import { ZH } from './i18n/zh.js';
 import { createBalanceRuntime } from './state/balanceRuntime.js';
 import { installStyles } from './styles/installStyles.js';
 import { SessionCostPill } from './ui/cost/sessionCostPill.js';
@@ -22,7 +23,7 @@ export function apply(ctx) {
   ctx.effect(
     () =>
       ctx.on('account-ui/change', () => {
-        void balanceRuntime.refresh();
+        balanceRuntime.refresh();
       }),
     'session-billing: account refresh',
   );

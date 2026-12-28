@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  apply,
-  billingProjection,
   CN_HOLIDAYS,
   COST_UNIT,
   HOLIDAY_RANGES,
+  apply,
+  billingProjection,
   inject,
 } from '../src/index.js';
 
@@ -18,7 +18,7 @@ test('Host apply registers the sessionBilling projection and keeps the inject co
       // Host apply awaits registration, so the mock returns a promise without an async keyword.
       register(projection) {
         registered.push(projection);
-        return Promise.resolve(() => {});
+        return Promise.resolve(() => null);
       },
     },
   });

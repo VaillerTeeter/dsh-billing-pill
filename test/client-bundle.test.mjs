@@ -47,15 +47,16 @@ function createDocument(appendedStyles) {
 }
 
 function createReact() {
-  return {
-    Fragment: Symbol.for('react.fragment'),
+  const react = {
     createElement(type, props, ...children) {
       return { type, props: props || {}, children };
     },
     useCallback(fn) {
       return fn;
     },
-    useEffect() {},
+    useEffect() {
+      return null;
+    },
     useId() {
       return ':r0:';
     },
@@ -66,12 +67,17 @@ function createReact() {
       return { current: value };
     },
     useState(initial) {
-      return [typeof initial === 'function' ? initial() : initial, () => {}];
+      return [typeof initial === 'function' ? initial() : initial, () => null];
     },
     useSyncExternalStore(_subscribe, getSnapshot) {
       return getSnapshot();
     },
   };
+  Object.defineProperty(react, 'Fragment', {
+    enumerable: true,
+    value: Symbol.for('react.fragment'),
+  });
+  return react;
 }
 
 function createReactDom() {
@@ -88,13 +94,16 @@ async function loadClientBundle() {
   const appendedStyles = [];
   const localValues = new Map();
   const window = {
-    __ModuleLoader__: {
+    localStorage: createLocalStorage(localValues),
+  };
+  Object.defineProperty(window, '__ModuleLoader__', {
+    enumerable: true,
+    value: {
       load(definition) {
         registrations.push(definition);
       },
     },
-    localStorage: createLocalStorage(localValues),
-  };
+  });
   const sandbox = {
     window,
     document: createDocument(appendedStyles),
@@ -120,12 +129,12 @@ function createContext({ effects, slots }) {
       return dispose;
     },
     on() {
-      return () => {};
+      return () => null;
     },
     locale: {
       register(ns, messages) {
         state.locale = { ns, messages };
-        return () => {};
+        return () => null;
       },
       getSnapshot() {
         return { active: 'zh' };
@@ -147,14 +156,19 @@ function createContext({ effects, slots }) {
         return {};
       },
     },
-    sessions: { async refreshProjections() {} },
+    sessions: {
+      // The real sessions service returns a promise; keep that contract without an async keyword.
+      refreshProjections() {
+        return Promise.resolve(null);
+      },
+    },
     slots: {
       inject(_owner, callback) {
         return callback();
       },
       register(options, component) {
         slots.push({ options, component });
-        return () => {};
+        return () => null;
       },
     },
   };

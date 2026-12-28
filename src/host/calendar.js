@@ -21,7 +21,7 @@ function dateRange(start, end) {
   return dates;
 }
 
-export const HOLIDAY_RANGES = Object.freeze([
+const HOLIDAY_RANGES = Object.freeze([
   // 2026
   ['2026-01-01', '2026-01-03'],
   ['2026-02-15', '2026-02-23'],
@@ -40,7 +40,7 @@ export const HOLIDAY_RANGES = Object.freeze([
   ['2027-10-01', '2027-10-07'],
 ]);
 
-export const CN_HOLIDAYS = new Set(HOLIDAY_RANGES.flatMap(([start, end]) => dateRange(start, end)));
+const CN_HOLIDAYS = new Set(HOLIDAY_RANGES.flatMap(([start, end]) => dateRange(start, end)));
 
 /**
  * Classify one attempt start into DeepSeek's billing period.
@@ -71,3 +71,9 @@ export function billingPeriodAt(timeMs) {
     (minutes >= 9 * 60 && minutes < 12 * 60) || (minutes >= 14 * 60 && minutes < 18 * 60);
   return peak ? 'peak' : 'off';
 }
+
+export const calendarApi = Object.fromEntries([
+  ['CN_HOLIDAYS', CN_HOLIDAYS],
+  ['HOLIDAY_RANGES', HOLIDAY_RANGES],
+  ['billingPeriodAt', billingPeriodAt],
+]);

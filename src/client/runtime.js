@@ -27,7 +27,7 @@ export function getReact() {
   return react;
 }
 
-export function getReactDOM() {
+export function getReactDom() {
   if (reactDom === null) {
     throw new Error('Session billing client ReactDOM runtime is not configured');
   }

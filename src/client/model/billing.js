@@ -1,4 +1,7 @@
-import { COST_UNIT, PROJECTION } from '../constants.js';
+import {
+  COST_UNITS_PER_YUAN as COST_UNIT,
+  PROJECTION_KEY as PROJECTION,
+} from '../../shared/billing.js';
 
 // Display rates per million tokens, matching the host table. Only used to
 // render the calculation text; all amounts come from the host projection.

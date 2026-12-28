@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  PRICE_TABLE,
   billingPeriodAt,
   billingProjection,
   createInitialState,
   foldEvent,
   viewState,
-  PRICE_TABLE,
 } from '../src/index.js';
 
 const REQUEST_CONTEXT = 'request/context';

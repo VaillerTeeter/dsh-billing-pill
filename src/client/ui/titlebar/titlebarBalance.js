@@ -1,6 +1,6 @@
 import {
   getReact,
-  getReactDOM,
+  getReactDom,
   h,
   useCallback,
   useEffect,
@@ -36,14 +36,14 @@ function useTitlebarPortalMount(setTarget) {
       return () => {
         cancelled = true;
         observer.disconnect();
-        if (current && current.parentNode) {
+        if (current?.parentNode) {
           current.remove();
         }
       };
     }
     return () => {
       cancelled = true;
-      if (current && current.parentNode) {
+      if (current?.parentNode) {
         current.remove();
       }
     };
@@ -71,12 +71,15 @@ function useBalancePolling(balanceRuntime) {
       if (stopped) {
         return;
       }
-      void balanceRuntime.refresh().then(() => {
-        if (!stopped) {
-          schedule(balanceRuntime.pollDelay(document.visibilityState));
-        }
-        return null;
-      });
+      balanceRuntime
+        .refresh()
+        .then(() => {
+          if (!stopped) {
+            schedule(balanceRuntime.pollDelay(document.visibilityState));
+          }
+          return null;
+        })
+        .catch(() => null);
     }
     const onFocus = () => run();
     const onVisibility = () => {
@@ -269,7 +272,7 @@ function titlebarFrame(options) {
   return h(
     getReact().Fragment,
     null,
-    view.visual === null ? null : getReactDOM().createPortal(view.visual, target),
+    view.visual === null ? null : getReactDom().createPortal(view.visual, target),
     titlebarLiveRegion(view.statusText),
     titlebarLedger({
       t,

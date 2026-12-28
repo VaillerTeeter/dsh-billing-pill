@@ -1,8 +1,8 @@
 export function titlebarBalanceSlot() {
   const host = document.querySelector('[data-windows-menu]');
-  const shadow = host && host.shadowRoot;
-  const bar = shadow ? shadow.querySelector('[role="menubar"]') : null;
-  if (!shadow || !bar) {
+  const shadow = host?.shadowRoot;
+  const bar = shadow?.querySelector('[role="menubar"]');
+  if (!(shadow && bar)) {
     return null;
   }
   let target = shadow.querySelector('[data-dsh-billing-balance]');

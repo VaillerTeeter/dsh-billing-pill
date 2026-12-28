@@ -13,8 +13,22 @@
  * search model turns do not report usage into the Session log and are not part
  * of this projection. Direct Search/Fetch, OCR, TTS and ASR charges are separate.
  */
-export { apply, inject } from './host/plugin.js';
-export {
+import { calendarApi } from './host/calendar.js';
+import { apply as applyPlugin, inject as pluginInject } from './host/plugin.js';
+import { pricingApi } from './host/pricing.js';
+import { foldApi } from './host/projection/fold.js';
+import { projectionApi } from './host/projection/index.js';
+import { stateProjectionApi } from './host/projection/state.js';
+import { viewApi } from './host/projection/view.js';
+import { billingApi } from './shared/billing.js';
+
+export function apply(ctx) {
+  return applyPlugin(ctx);
+}
+
+export const inject = [...pluginInject];
+
+export const {
   BUCKET_KEYS,
   COST_UNIT,
   COST_UNITS_PER_YUAN,
@@ -22,10 +36,16 @@ export {
   HOLIDAY_CALENDAR_THROUGH,
   PROJECTION_KEY,
   TIME_ZONE,
-} from './shared/billing.js';
-export { CN_HOLIDAYS, HOLIDAY_RANGES, billingPeriodAt } from './host/calendar.js';
-export { PRICE_TABLE, priceForRouteKey } from './host/pricing.js';
-export { createInitialState } from './host/projection/state.js';
-export { foldEvent } from './host/projection/fold.js';
-export { viewState } from './host/projection/view.js';
-export { billingProjection } from './host/projection.js';
+} = billingApi;
+
+export const { CN_HOLIDAYS, HOLIDAY_RANGES, billingPeriodAt } = calendarApi;
+
+export const { PRICE_TABLE, priceForRouteKey } = pricingApi;
+
+export const { createInitialState } = stateProjectionApi;
+
+export const { foldEvent } = foldApi;
+
+export const { viewState } = viewApi;
+
+export const { billingProjection } = projectionApi;

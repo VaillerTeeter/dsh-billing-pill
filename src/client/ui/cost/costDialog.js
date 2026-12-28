@@ -1,5 +1,5 @@
 import { formatCost, formatTokens } from '../../model/billing.js';
-import { getReactDOM, h } from '../../runtime.js';
+import { getReactDom, h } from '../../runtime.js';
 // CoinIcon is a plain element builder; alias it to call it as a render helper.
 import { CoinIcon as coinIcon } from '../coinIcon.js';
 
@@ -101,7 +101,7 @@ export function CostDialog({
   t,
 }) {
   const caveatMark = pendingCount > 0 || unpricedTokens > 0 ? '*' : '';
-  return getReactDOM().createPortal(
+  return getReactDom().createPortal(
     h(
       'div',
       {

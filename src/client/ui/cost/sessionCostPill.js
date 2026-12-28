@@ -1,4 +1,4 @@
-import { PROJECTION } from '../../constants.js';
+import { PROJECTION_KEY as PROJECTION } from '../../../shared/billing.js';
 import { collectSubagentIds } from '../../model/billing.js';
 import { getReact, h, useMemo } from '../../runtime.js';
 // CoinIcon is a plain element builder; alias it to call it as a render helper.

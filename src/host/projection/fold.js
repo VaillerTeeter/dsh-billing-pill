@@ -174,3 +174,5 @@ export function foldEvent(state, event) {
     }
   }
 }
+
+export const foldApi = Object.fromEntries([['foldEvent', foldEvent]]);

@@ -144,13 +144,12 @@ dsh-billing-pill/
 ├─ src/
 │  ├─ index.js  # Host entry: exports inject, apply, pricing/calendar/projection helpers, and legacy public constants.
 │  ├─ client/
-│  │  ├─ constants.js  # Plugin id, namespace, client money conversion, and polling/debounce timings.
+│  │  ├─ constants.js  # Plugin id, namespace, and balance polling/debounce timings.
 │  │  ├─ index.js  # Loader adapter; the only module that calls window.__ModuleLoader__.load.
 │  │  ├─ plugin.js  # Browser apply: i18n, styles, balance runtime, account-ui refresh, and two slots.
 │  │  ├─ runtime.js  # DSH-injected React/ReactDOM bindings, hooks, createElement, and createPortal.
 │  │  ├─ i18n/
 │  │  │  ├─ en.js  # English billing, balance, and total-spend strings.
-│  │  │  ├─ index.js  # i18n exports and lookup entry.
 │  │  │  └─ zh.js  # Chinese billing, balance, and total-spend strings.
 │  │  ├─ model/
 │  │  │  └─ billing.js  # Display rates, token/period ordering, money formatting, subagent discovery, and route merging.
@@ -187,15 +186,15 @@ dsh-billing-pill/
 │  │  ├─ calendar.js  # 2026/2027 statutory holidays and Beijing-time peak/off-peak period rules.
 │  │  ├─ plugin.js  # Host plugin: injects sessionProjections and registers the billing projection.
 │  │  ├─ pricing.js  # Official CNY price table, route splitting, model aliases, and price lookup.
-│  │  ├─ projection.js  # billingProjection definition: key, stateVersion, schema, init/apply, and view.
 │  │  └─ projection/
+│  │     ├─ index.js  # billingProjection definition: key, stateVersion, schema, init/apply, and view.
 │  │     ├─ fold.js  # Pure foldEvent handling request/context, step/start, retries, and usage replacement.
 │  │     ├─ schemas.js  # Minimal runtime validation for stateSchema and viewSchema.
 │  │     ├─ state.js  # Initial projection state, token-bucket validation, equality/addition/sum, and route adjustments.
 │  │     ├─ usage.js  # Assistant usage extraction, route-key construction, and message-source parsing.
 │  │     └─ view.js  # viewState: prices routes in integer cost units and caches route references.
 │  └─ shared/
-│     └─ billing.js  # Shared projection key, precision constants, and the four token buckets.
+│     └─ billing.js  # Shared projection key, precision constants, token buckets, and public API map.
 └─ test/
    ├─ billing.test.mjs  # Tests Beijing peak windows/holidays, token pricing, aggregation, replacements, retries, route switches, and projection behavior.
    ├─ client-bundle.test.mjs  # Smoke-tests that the built client registers one lazy DSH factory and mounts cost/title-bar slots.

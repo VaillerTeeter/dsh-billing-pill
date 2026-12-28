@@ -1,6 +1,6 @@
 import { decimalToFixed } from '../../money/decimal.js';
 import {
-  getReactDOM,
+  getReactDom,
   h,
   useCallback,
   useEffect,
@@ -85,6 +85,17 @@ function useLiveDeepseekSync(liveDeepseek, deepseekDirty, setDeepseekText) {
   }, [liveDeepseek, deepseekDirty]);
 }
 
+function pointerEventPath(event) {
+  return typeof event.composedPath === 'function' ? event.composedPath() : [];
+}
+
+function isDismissTargetInside(element, target, path) {
+  if (!element) {
+    return false;
+  }
+  return path.includes(element) || element.contains(target);
+}
+
 function useLedgerDismiss({ busy, close, panelRef, triggerRef }) {
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -99,16 +110,10 @@ function useLedgerDismiss({ busy, close, panelRef, triggerRef }) {
       if (busy) {
         return;
       }
-      const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+      const path = pointerEventPath(event);
       if (
-        panelRef.current &&
-        (path.includes(panelRef.current) || panelRef.current.contains(event.target))
-      ) {
-        return;
-      }
-      if (
-        triggerRef.current &&
-        (path.includes(triggerRef.current) || triggerRef.current.contains(event.target))
+        isDismissTargetInside(panelRef.current, event.target, path) ||
+        isDismissTargetInside(triggerRef.current, event.target, path)
       ) {
         return;
       }
@@ -268,7 +273,7 @@ function ledgerForm(options) {
 }
 
 function ledgerPortal({ anchor, panelRef, titleId, header, form }) {
-  return getReactDOM().createPortal(
+  return getReactDom().createPortal(
     h(
       'div',
       {
@@ -327,7 +332,7 @@ export function LedgerDialog({ t, balanceRuntime, anchor, triggerRef, onClose })
       draft.parsedItems,
     );
     entries.setBusy(false);
-    if (!result || !result.ok) {
+    if (!result?.ok) {
       entries.setError(t(saveFailureKey(result)));
       return;
     }
