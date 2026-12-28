@@ -1,7 +1,6 @@
 {
   "name": "dsh-billing-pill",
   "version": "0.1.1",
-  "private": true,
   "description": "Shows an estimated cost for the current Session (main Session plus subagents) beside the composer statistics, using DeepSeek official CNY list prices and the peak/off-peak calendar.",
   "license": "GPL-3.0-only",
   "repository": {
