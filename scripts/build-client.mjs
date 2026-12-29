@@ -6,25 +6,29 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outfile = path.join(root, 'lib', 'client.js');
 const cli = path.join(root, 'node_modules', 'esbuild', 'bin', 'esbuild');
+const cliSource = await readFile(cli);
+const cliHeader = cliSource.subarray(0, 2);
+const isCliJavaScript = cliHeader[0] === 0x23 && cliHeader[1] === 0x21;
 
 await mkdir(path.dirname(outfile), { recursive: true });
 // Use esbuild's CLI wrapper with inherited stdio. This works on every platform
 // and also under restricted Windows sandboxes where the JS API's service pipe
-// cannot be spawned.
+// cannot be spawned. On Unix, esbuild's postinstall replaces the wrapper with a
+// native executable; Windows keeps the JavaScript wrapper for Node to run.
+const esbuildArgs = [
+  'src/client/index.js',
+  '--bundle',
+  '--format=iife',
+  '--platform=browser',
+  '--target=es2020',
+  '--charset=utf8',
+  '--legal-comments=none',
+  `--outfile=${outfile}`,
+  '--log-level=warning',
+];
 const result = spawnSync(
-  process.execPath,
-  [
-    cli,
-    'src/client/index.js',
-    '--bundle',
-    '--format=iife',
-    '--platform=browser',
-    '--target=es2020',
-    '--charset=utf8',
-    '--legal-comments=none',
-    `--outfile=${outfile}`,
-    '--log-level=warning',
-  ],
+  isCliJavaScript ? process.execPath : cli,
+  isCliJavaScript ? [cli, ...esbuildArgs] : esbuildArgs,
   {
     cwd: root,
     stdio: 'inherit',
